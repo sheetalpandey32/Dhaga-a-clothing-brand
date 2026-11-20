@@ -1,21 +1,7 @@
 const User = require('../models/user');
-const jwt = require('jsonwebtoken');
+
 const ErrorHandler = require('../utils/errorHandler');
-
-const sendToken = (user, statusCode, res) => {
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRE || '7d'
-    });
-
-    return res.status(statusCode)
-        .cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict'
-        })
-        .json({ success: true, token, user });
-};
-
+const sendToken = require("../utils/sendToken");
 
 exports.register = async(req, res, next) => {
     try {
@@ -62,19 +48,23 @@ exports.login = async (req, res, next) => {
     }
 };
 
-exports.logout = (req, res) => {
+exports.logout = (req, res, ) => {
     return res.status(200)
-        .cookie('token', '', {
-            expires: new Date(0),
+        .cookie("jwt", '', {
+            expires: new Date(Date.now()),
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict'
         })
-        .json({ success: true, message: 'Logged out successfully' });
+        .json({ 
+            success: true,
+            message: 'Logged out successfully'
+         });
 };
 
 exports.getUserProfile = (req, res, next) => {
-    if (!req.user) {
+    const user =  User.findById(req.user.id);
+    if (!user) {
         return next(new ErrorHandler('User is not authenticated', 401));
     }
 

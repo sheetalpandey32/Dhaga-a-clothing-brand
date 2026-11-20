@@ -14,4 +14,5 @@ router.get('/logout',authController.logout);
 router.post("/register",authController.register);
 
 
+
 module.exports = router;

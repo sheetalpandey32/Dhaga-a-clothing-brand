@@ -8,6 +8,7 @@
     credentials: true
  }));
  app.use(express.json());
+ app.use("api/user", authRoutes);
  
 
  module.exports = app;
