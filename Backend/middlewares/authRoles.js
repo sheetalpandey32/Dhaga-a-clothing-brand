@@ -1,13 +1,15 @@
-const authorizeRoles = (...allowedRoles) => (req, res, next) => {
+const errorHandler = require("../utils/errorHandler");
+
+const authorizeRoles = (...roles) => (req, res, next) => {
 	if (!req.user) {
 		return res.status(401).json({ message: 'Authentication required' });
 	}
 
-	if (!allowedRoles.includes(req.user.role)) {
+	if (!roles.includes(req.user.role)) {
 		return res.status(403).json({ message: 'You do not have permission to access this resource' });
 	}
 
 	next();
 };
 
-module.exports = authorizeRoles;
+module.exports = roles;
