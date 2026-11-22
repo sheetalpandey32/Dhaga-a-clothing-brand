@@ -1,4 +1,4 @@
-class CustomErrorHandler extends Error {
+class ErrorHandler extends Error {
 	constructor(message, statusCode) {
 		super(message);
 		this.statusCode = statusCode;
@@ -6,4 +6,4 @@ class CustomErrorHandler extends Error {
 	}
 }
 
-module.exports = CustomErrorHandler;
+export default ErrorHandler;

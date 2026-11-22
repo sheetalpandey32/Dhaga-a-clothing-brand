@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 // create jwt token and sends it to client
 const sendToken = (user, statusCode, res) => {
 
@@ -15,4 +15,4 @@ const sendToken = (user, statusCode, res) => {
         .json({ success: true, token, user });
 };
 
-module.export = sendToken;
+export default sendToken;

@@ -1,9 +1,8 @@
-const User = require('../models/user');
+import * as User from '../models/user.js';
+import ErrorHandler from '../utils/errorHandler.js'
+import sendToken from  '../utils/sendToken.js';
 
-const ErrorHandler = require('../utils/errorHandler');
-const sendToken = require("../utils/sendToken");
-
-exports.register = async(req, res, next) => {
+export const register = async(req, res, next) => {
     try {
         const required = ["name", "email", "password", "confirmPassword" ];
 
@@ -30,7 +29,7 @@ exports.register = async(req, res, next) => {
     }
 };
 
-exports.login = async (req, res, next) => {
+export const login = async (req, res, next) => {
     try {
         const { email, password } = req.body;
         if (!email || !password) {
@@ -48,7 +47,7 @@ exports.login = async (req, res, next) => {
     }
 };
 
-exports.logout = (req, res, ) => {
+export const logout = (req, res, ) => {
     return res.status(200)
         .cookie("jwt", '', {
             expires: new Date(Date.now()),
@@ -62,7 +61,7 @@ exports.logout = (req, res, ) => {
          });
 };
 
-exports.getUserProfile = (req, res, next) => {
+export const getUserProfile = (req, res, next) => {
     const user =  User.findById(req.user.id);
     if (!user) {
         return next(new ErrorHandler('User is not authenticated', 401));
