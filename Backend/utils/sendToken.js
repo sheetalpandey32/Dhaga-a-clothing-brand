@@ -1,18 +1,23 @@
 import jwt from 'jsonwebtoken';
-// create jwt token and sends it to client
+
 const sendToken = (user, statusCode, res) => {
+  const token = jwt.sign(
+    { id: user.id, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+  );
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRE || '7d'
-    });
+  const options = {
+    expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  };
 
-    return res.status(statusCode)
-        .cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict'
-        })
-        .json({ success: true, token, user });
+  return res
+    .status(statusCode)
+    .cookie('jwt', token, options)
+    .json({ success: true, user });
 };
 
 export default sendToken;

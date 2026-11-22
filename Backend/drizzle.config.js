@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  out: './drizzle',  //location of migrate file
+  out: './drizzle/migrations',  //location of migrate file
   schema: './drizzle/schema.js',
   dialect: 'postgresql',
   dbCredentials: {

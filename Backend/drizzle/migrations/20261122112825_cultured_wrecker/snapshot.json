@@ -2,11 +2,28 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "72898fd7-406d-4183-a321-db01e4e91239",
+  "id": "bcbe44d1-1712-4ffe-a123-98afc31e14d1",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
   "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "user_role"
+      ],
+      "writes": [
+        "s|enum|public.user_role",
+        "n|enum|public.user_role",
+        "e|enum|public.user_role",
+        "n|type|public.user_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "create_table",
       "statementTarget": [
@@ -37,6 +54,15 @@
     },
     {
       "schema": "public",
+      "name": "user_role",
+      "values": [
+        "user",
+        "admin"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
       "table": "users",
       "name": "id",
       "type": "serial",
@@ -52,7 +78,7 @@
       "schema": "public",
       "table": "users",
       "name": "name",
-      "type": "text",
+      "type": "varchar(100)",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -65,11 +91,37 @@
       "schema": "public",
       "table": "users",
       "name": "email",
-      "type": "text",
+      "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "password_hash",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "role",
+      "type": "varchar(20)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'user'",
       "generated": null,
       "identity": null,
       "entityType": "columns"

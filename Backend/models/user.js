@@ -4,7 +4,7 @@ import db from "../config/db.js";
 import { users } from "../drizzle/schema.js";
 import bcrypt from "bcryptjs";
 
-export const UserModel = {
+export const User = {
   async create({ name, email, password, confirmPassword }) {
 
     // Check password confirmation
