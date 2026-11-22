@@ -1,4 +1,3 @@
-
 import { eq } from "drizzle-orm";
 import db from "../config/db.js";
 import { users } from "../drizzle/schema.js";
@@ -39,6 +38,20 @@ export const User = {
       .select()
       .from(users)
       .where(eq(users.email, email.toLowerCase().trim()));
+
+    return user ?? null;
+  },
+  async findById(id) {
+    const [user] = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(eq(users.id, id));
 
     return user ?? null;
   },
