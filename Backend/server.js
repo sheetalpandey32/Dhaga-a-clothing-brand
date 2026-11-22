@@ -7,7 +7,7 @@ const main = async () =>{
    const insertUser = await db
    .insert(users)
    .values({
-    name:"Shital", age:"21", email:"shitalpandey300@gmail.com", password:"asdf@123"
+    name:"Shital", age:"21", email:"shitalpandey300@gmail.com"
    });
    console.log(insertUser);
 };

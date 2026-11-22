@@ -1,9 +1,9 @@
+// created a table
+import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
-import { int, mysqlTable, timestamp, varchar } from 'drizzle-orm/mysql-core';
-
-export const users = mysqlTable('users', {
-	id: int('id').autoincrement().primaryKey(),
-	name: varchar('name', { length: 255 }).notNull(),
-	email: varchar('email', { length: 255 }).notNull().unique(),
-	createdAt: timestamp('created_at').defaultNow().notNull()
+export const users = pgTable("usersTable", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
