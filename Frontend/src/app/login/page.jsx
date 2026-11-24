@@ -38,11 +38,11 @@ export default function LoginPage() {
   async function handleGoogle() {
     setError("");
     try {
-      await loginWithGoogle();
+      router.push("http://localhost:8000/api/user/google");
     } catch (err) {
       setError(err?.message || "Google sign-in failed. Try again.");
     }
-  }
+ }
 
   return (
     <AuthCard

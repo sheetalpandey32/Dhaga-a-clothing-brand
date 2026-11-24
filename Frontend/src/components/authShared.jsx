@@ -3,10 +3,10 @@
 
 export function AuthCard({ title, subtitle, benefits = [], children }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f3f1f2] px-4 py-10">
-      <div className="w-full max-w-560px rounded-[28px] bg-white px-6 py-10 shadow-[0_10px_40px_rgba(0,0,0,0.08)] sm:px-11">
+    <main className="flex min-h-220 items-center justify-center bg-[#f3f1f2] px-8 py-12">
+      <div className="w-full max-w-140 rounded-[28px] bg-white px-6 py-10 shadow-[0_10px_40px_rgba(0,0,0,0.08)] sm:px-11">
         {/* Avatar */}
-        <div className="mx-auto flex h-78px w-78px items-center justify-center rounded-full bg-[#e8e6dc] text-[#524811]">
+        <div className="mx-auto flex h-38 w-38 items-center justify-center rounded-full bg-[#e8e6dc] text-[#524811]">
           <svg
             width="30"
             height="30"
@@ -105,7 +105,7 @@ export function Field({ label, id, type = "text", error, ...props }) {
         name={id}
         type={type}
         aria-invalid={error ? "true" : undefined}
-        className={`h-58px w-full rounded-2xl border bg-white px-4 text-base text-[#1f1a24] outline-none transition placeholder:text-neutral-300 focus:border-[#524811] focus:ring-2 focus:ring-[#524811]/20 ${
+        className={`h-14.5 w-full rounded-2xl border bg-white px-4 text-base text-[#1f1a24] outline-none transition placeholder:text-neutral-300 focus:border-[#524811] focus:ring-2 focus:ring-[#524811]/20 ${
           error ? "border-red-400" : "border-neutral-200"
         }`}
         {...props}
