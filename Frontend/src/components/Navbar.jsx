@@ -38,13 +38,35 @@ export default function Navbar() {
 					Clothza 
 				</Link>
                 
-				<div className="flex flex-1 gap-10 items-center justify-center max-w-300 min-h-20  ">
-                   <Link href="/product" aria-label="Shop" className="text-2xl text-#FCEED1 font-medium  items-center justify-center">
-				   Shop
-				   </Link> 
-				   <Link href="/contact" aria-label="contact" className="text-2xl text-#FCEED1 font-medium  items-center justify-center">
-				   Contact
-				   </Link> 
+				<div className="flex flex-1 gap-10 items-center justify-center max-w-300 min-h-20">
+					<Link href="/product" aria-label="Shop" className="relative text-2xl text-[#FCEED1] font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full">
+						Shop
+					</Link>
+					<Link href="/contact" aria-label="contact" className="relative text-2xl text-[#FCEED1] font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full">
+						Contact
+					</Link>
+					<details className="group relative">
+						<summary className="relative flex cursor-pointer list-none items-center gap-2 text-2xl font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full group-open:after:w-full" style={{ color: "#FCEED1" }}>
+							<Link href="/category">All Products</Link>
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 20 20"
+								fill="none"
+								stroke="#ffffff"
+								strokeWidth="1.8"
+								className="h-6 w-5 transition-transform duration-200 group-open:rotate-180"
+							>
+								<path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+							</svg>
+						</summary>
+						<div className="invisible pointer-events-none absolute left-0 top-full z-10 mt-3 flex min-w-52 translate-y-2 flex-col gap-1 rounded-xl border p-2 opacity-0 shadow-xl transition-all duration-200 group-open:visible group-open:pointer-events-auto group-open:translate-y-0 group-open:opacity-100" style={{ backgroundColor: "#191919", borderColor: "#3a3732" }}>
+							{["T-Shirts", "Dresses", "Buttoms", "Jackets", "Sweaters"].map((product) => (
+								<Link key={product} href="/category" className="relative rounded-lg px-3 py-2 text-base transition-colors hover:bg-white/10 after:absolute after:bottom-1 after:left-3 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#ea671b] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-[calc(100%-1.5rem)] focus-visible:after:w-[calc(100%-1.5rem)]" style={{ color: "#FCEED1", textDecoration: "none" }}>
+									{product}
+								</Link>
+							))}
+						</div>
+					</details>
 				   
                 </div>
                 
