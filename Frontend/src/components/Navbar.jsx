@@ -1,0 +1,87 @@
+import Link from "next/link";
+
+const Icon = ({ children }) => (
+	<svg
+		aria-hidden="true"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="1.7"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		width="22"
+		height="22"
+	>
+		{children}
+	</svg>
+);
+
+export default function Navbar() {
+	return (
+		<header
+			style={{
+				backgroundColor: "#191919",
+				borderBottom: "1px solid #e8e5e1",
+				fontFamily: "Arial, sans-serif",
+			}}
+		>
+			<nav
+				aria-label="Main navigation"
+				className="max-w-300 min-h-19 mx-auto px-6 flex items-center justify-between"
+			>
+				<Link
+					href="/"
+					aria-label="Clothza"
+					className=" text-2xl text-#FCEED1 font-bold  "
+					
+				>
+					Clothza 
+				</Link>
+                
+				<div className="flex flex-1 gap-10 items-center justify-center max-w-300 min-h-20  ">
+                   <Link href="/product" aria-label="Shop" className="text-2xl text-#FCEED1 font-medium  items-center justify-center">
+				   Shop
+				   </Link> 
+				   <Link href="/contact" aria-label="contact" className="text-2xl text-#FCEED1 font-medium  items-center justify-center">
+				   Contact
+				   </Link> 
+				   
+                </div>
+                
+				<div className=" flex  items-center gap-12">
+					<Link href="/search" aria-label="Search" style={iconLinkStyle}>
+						<Icon>
+							<circle cx="10.8" cy="10.8" r="6.3" />
+							<path d="m15.5 15.5 4.2 4.2" />
+						</Icon>
+					</Link>
+					<Link href="/cart" aria-label="Shopping cart" style={iconLinkStyle}>
+						<Icon>
+							<path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.5L21 8H6" />
+							<circle cx="9.5" cy="19" r="1" />
+							<circle cx="17.5" cy="19" r="1" />
+						</Icon>
+					</Link>
+					<Link href="/login" aria-label="Log in" style={iconLinkStyle}>
+						<Icon>
+							<circle cx="12" cy="8" r="3.2" />
+							<path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+						</Icon>
+					</Link>
+				</div>
+			</nav>
+		</header>
+	);
+}
+
+const iconLinkStyle = {
+	display: "inline-flex",
+	alignItems: "center",
+	justifyContent: "center",
+	width: "42px",
+	height: "42px",
+	border: "1px solid #ffffff",
+	borderRadius: "50%",
+	color: "#ffffff",
+	textDecoration: "none",
+};
