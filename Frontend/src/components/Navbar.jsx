@@ -27,18 +27,17 @@ export default function Navbar() {
 		>
 			<nav
 				aria-label="Main navigation"
-				className="max-w-300 min-h-19 mx-auto px-6 flex items-center justify-between"
+				className="max-w-300 min-h-10 mx-auto px-6 flex items-center justify-between gap-16"
 			>
 				<Link
 					href="/"
 					aria-label="Clothza"
-					className=" text-2xl text-#FCEED1 font-bold  "
-					
+					className="-ml-60 text-2xl text-[#FCEED1] font-bold"
 				>
 					Clothza 
 				</Link>
                 
-				<div className="flex flex-1 gap-10 items-center justify-center max-w-300 min-h-20">
+				<div className="flex flex-1 gap-10  items-center justify-center max-w-300 min-h-20">
 					<Link href="/product" aria-label="Shop" className="relative text-2xl text-[#FCEED1] font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full">
 						Shop
 					</Link>
@@ -70,21 +69,21 @@ export default function Navbar() {
 				   
                 </div>
                 
-				<div className=" flex  items-center gap-12">
-					<Link href="/search" aria-label="Search" style={iconLinkStyle}>
+				<div className="-mr-80 flex items-center gap-8">
+					<Link href="/search" aria-label="Search" className="transition-colors hover:bg-gray-700 focus-visible:bg-gray-700" style={iconLinkStyle}>
 						<Icon>
 							<circle cx="10.8" cy="10.8" r="6.3" />
 							<path d="m15.5 15.5 4.2 4.2" />
 						</Icon>
 					</Link>
-					<Link href="/cart" aria-label="Shopping cart" style={iconLinkStyle}>
+					<Link href="/cart" aria-label="Shopping cart" className="transition-colors hover:bg-gray-700 focus-visible:bg-gray-700" style={iconLinkStyle}>
 						<Icon>
 							<path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.5L21 8H6" />
 							<circle cx="9.5" cy="19" r="1" />
 							<circle cx="17.5" cy="19" r="1" />
 						</Icon>
 					</Link>
-					<Link href="/login" aria-label="Log in" style={iconLinkStyle}>
+					<Link href="/login" aria-label="Log in" className="transition-colors hover:bg-gray-700 focus-visible:bg-gray-700" style={iconLinkStyle}>
 						<Icon>
 							<circle cx="12" cy="8" r="3.2" />
 							<path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
