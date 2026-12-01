@@ -1,4 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { Bodoni_Moda } from "next/font/google";
+import { useEffect, useRef } from "react";
+
+const brandFont = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["600"],
+  style: ["italic"],
+});
 
 const Icon = ({ children }) => (
 	<svg
@@ -17,6 +27,19 @@ const Icon = ({ children }) => (
 );
 
 export default function Navbar() {
+	const productsMenuRef = useRef(null);
+
+	useEffect(() => {
+		const closeProductsMenu = (event) => {
+			if (!productsMenuRef.current?.contains(event.target)) {
+				productsMenuRef.current?.removeAttribute("open");
+			}
+		};
+
+		document.addEventListener("pointerdown", closeProductsMenu);
+		return () => document.removeEventListener("pointerdown", closeProductsMenu);
+	}, []);
+
 	return (
 		<header
 			style={{
@@ -30,12 +53,12 @@ export default function Navbar() {
 				className="max-w-300 min-h-10 mx-auto px-6 flex items-center justify-between gap-16"
 			>
 				<Link
-					href="/"
-					aria-label="Clothza"
-					className="-ml-60 text-2xl text-[#FCEED1] font-bold"
-				>
-					Clothza 
-				</Link>
+                href="/"
+              aria-label="Clothza"
+              className={`${brandFont.className} -ml-60 text-2xl text-[#FCEED1] `}
+               >
+                 Clothza
+                 </Link>
                 
 				<div className="flex flex-1 gap-10  items-center justify-center max-w-300 min-h-20">
 					<Link href="/product" aria-label="Shop" className="relative text-2xl text-[#FCEED1] font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full">
@@ -44,23 +67,37 @@ export default function Navbar() {
 					<Link href="/contact" aria-label="contact" className="relative text-2xl text-[#FCEED1] font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full">
 						Contact
 					</Link>
-					<details className="group relative">
+					<details ref={productsMenuRef} className="group relative">
 						<summary className="relative flex cursor-pointer list-none items-center gap-2 text-2xl font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#CD9575] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full group-open:after:w-full" style={{ color: "#FCEED1" }}>
-							<Link href="/category">All Products</Link>
+							<Link
+								href="/category"
+								className="transition-all duration-300 ease-out hover:-translate-y-0.5 group-open:translate-y-0"
+							>
+								All Products
+							</Link>
 							<svg
 								aria-hidden="true"
 								viewBox="0 0 20 20"
 								fill="none"
 								stroke="#ffffff"
 								strokeWidth="1.8"
-								className="h-6 w-5 transition-transform duration-200 group-open:rotate-180"
+								className="h-6 w-5 transition-transform duration-300 ease-out group-open:rotate-180 group-open:scale-110"
 							>
 								<path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
 							</svg>
 						</summary>
-						<div className="invisible pointer-events-none absolute left-0 top-full z-10 mt-3 flex min-w-52 translate-y-2 flex-col gap-1 rounded-xl border p-2 opacity-0 shadow-xl transition-all duration-200 group-open:visible group-open:pointer-events-auto group-open:translate-y-0 group-open:opacity-100" style={{ backgroundColor: "#191919", borderColor: "#3a3732" }}>
-							{["T-Shirts", "Dresses", "Buttoms", "Jackets", "Sweaters"].map((product) => (
-								<Link key={product} href="/category" className="relative rounded-lg px-3 py-2 text-base transition-colors hover:bg-white/10 after:absolute after:bottom-1 after:left-3 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#ea671b] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-[calc(100%-1.5rem)] focus-visible:after:w-[calc(100%-1.5rem)]" style={{ color: "#FCEED1", textDecoration: "none" }}>
+						<div className="invisible pointer-events-none absolute left-0 top-full z-10 mt-3 flex min-w-52 origin-top translate-y-3 scale-95 flex-col gap-1 rounded-xl border p-2 opacity-0 shadow-xl transition-all duration-300 ease-out group-open:visible group-open:pointer-events-auto group-open:translate-y-0 group-open:scale-100 group-open:opacity-100" style={{ backgroundColor: "#191919", borderColor: "#3a3732" }}>
+							{["T-Shirts", "Dresses", "Buttoms", "Jackets", "Sweaters"].map((product, index) => (
+								<Link
+									key={product}
+									href="/category"
+									className="relative translate-y-2 rounded-lg px-3 py-2 text-base opacity-0 transition-all duration-300 ease-out hover:bg-white/10 group-open:translate-y-0 group-open:opacity-100 after:absolute after:bottom-1 after:left-3 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#ea671b] after:to-[#FCEED1] after:transition-all after:duration-300 after:content-[''] hover:after:w-[calc(100%-1.5rem)] focus-visible:after:w-[calc(100%-1.5rem)]"
+									style={{
+										color: "#FCEED1",
+										textDecoration: "none",
+										transitionDelay: `group-open:${index * 50}ms`,
+									}}
+								>
 									{product}
 								</Link>
 							))}

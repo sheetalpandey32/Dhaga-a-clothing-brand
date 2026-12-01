@@ -1,13 +1,12 @@
 'use client'; 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Navbar from '../components/Navbar';
-
-import Image from "next/image";
+import React from 'react';
+import About from 'src/app/about/page';
 
 export default function Home() {
   return (
     <div>
+      <About />
+    
       
     </div>
     

@@ -2,7 +2,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from '@/src/context/AuthContext';
 import "./globals.css";
 import Navbar from "../components/Navbar";
-import About from "../components/About"
+import Footer from "../components/Footer";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +32,8 @@ export default function RootLayout({ children }) {
         
           <main className="flex-1">
             {children}
-             <About />
+           
+             <Footer />
           </main>
 
         </AuthProvider>
