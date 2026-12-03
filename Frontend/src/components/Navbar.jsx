@@ -54,7 +54,7 @@ export default function Navbar() {
 			>
 				<Link
                 href="/"
-              aria-label="Clothza"
+              aria-label="Dhaga"
               className={`${brandFont.className} -ml-60 text-2xl text-[#3D4A3A] `}
                >
                  Dhaga
@@ -70,7 +70,7 @@ export default function Navbar() {
 					<details ref={productsMenuRef} className="group relative">
 						<summary className="relative flex cursor-pointer list-none items-center gap-2 text-2xl font-medium after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#3D4A3A] after:to-[#E2D6C2] after:transition-all after:duration-300 after:content-[''] hover:after:w-full focus-visible:after:w-full group-open:after:w-full" style={{ color: "#3D4A3A" }}>
 							<Link
-								href="/category"
+								href="/category/product"
 								className="transition-all duration-300 ease-out hover:-translate-y-0.5 group-open:translate-y-0"
 							>
 								All Products
@@ -90,7 +90,7 @@ export default function Navbar() {
 							{["T-Shirts", "Dresses", "Buttoms", "Jackets", "Sweaters"].map((product, index) => (
 								<Link
 									key={product}
-									href="/category"
+									href={`/category/${product.toLowerCase().replace(/\s+/g, "-")}`}
 									className="relative translate-y-2 rounded-lg px-3 py-2 text-base opacity-0 transition-all duration-300 ease-out hover:bg-gray-100 group-open:translate-y-0 group-open:opacity-100 after:absolute after:bottom-1 after:left-3 after:h-0.5 after:w-0 after:bg-linear-to-r after:from-[#3D4A3A] after:to-[#E2D6C2] after:transition-all after:duration-300 after:content-[''] hover:after:w-[calc(100%-1.5rem)] focus-visible:after:w-[calc(100%-1.5rem)]"
 									style={{
 										color: "#3D4A3A",

@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Clothza",
-  description: "A clothing brand",
+  title: "Dhaga",
+  description: "A nepali clothing brand",
 };
 
 export default function RootLayout({ children }) {

@@ -1,19 +1,20 @@
 import { and, asc, count, desc, eq, ilike } from "drizzle-orm";
 import ErrorHandler from "../utils/errorHandler.js";
 import db  from "../config/db.js";
-import { products } from "../models/product.js";
+import { Product } from "../models/product.js";
 
 const ALLOWED_FIELDS = ["name", "description", "price", "stock", "category"];
 
 const SORT_COLUMNS = {
-    name:  products.name,
-    price: products.price,
-    stock: products.stock,
-    createdAt: products.createdAt
+  name: Product.name,
+  price: Product.price,
+  stock: Product.stock,
+  createdAt: Product.createdAt
 };
 
 const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 10;
+const escapeLike = (value) => value.replace(/[\\%_]/g, "\\$&");
 
 const pickAllowedFields = (body = {}) =>
   ALLOWED_FIELDS.reduce((acc, field) => {
@@ -104,7 +105,7 @@ const handleError = (error, next) => {
 
 export const restrictTo =
   (...roles) =>
-  (req, res, next) => {
+  (req, _res, next) => {
     if (!req.user) {
       return next(new ErrorHandler("Authentication required", 401));
     }
@@ -125,27 +126,27 @@ export const getAllProducts = async (req, res, next) => {
     const conditions = [];
     if (typeof req.query.search === "string" && req.query.search.trim()) {
       conditions.push(
-        ilike(products.name, `%${escapeLike(req.query.search.trim())}%`)
+        ilike(Product.name, `%${escapeLike(req.query.search.trim())}%`)
       );
     }
     if (typeof req.query.category === "string" && req.query.category.trim()) {
-      conditions.push(eq(products.category, req.query.category.trim()));
+      conditions.push(eq(Product.category, req.query.category.trim()));
     }
 
      const where = conditions.length ? and(...conditions) : undefined;
  
- const sortColumn = SORT_COLUMNS[req.query.sortBy] ?? products.createdAt;
+ const sortColumn = SORT_COLUMNS[req.query.sortBy] ?? Product.createdAt;
     const direction = String(req.query.order).toLowerCase() === "asc" ? asc : desc;
 
     const [rows, [{ total }]] = await Promise.all([
       db
         .select()
-        .from(products)
+        .from(Product)
         .where(where)
-        .orderBy(direction(sortColumn), asc(products.id)) // id = stable tiebreaker
+        .orderBy(direction(sortColumn), asc(Product.id)) // id = stable tiebreaker
         .limit(limit)
         .offset(offset),
-      db.select({ total: count() }).from(products).where(where),
+      db.select({ total: count() }).from(Product).where(where),
     ]);
 
     res.json({
@@ -166,8 +167,8 @@ export const getProductById = async (req, res, next) => {
     const id = parseId(req.params.id);
     const [product] = await db
       .select()
-      .from(products)
-      .where(eq(products.id, id))
+      .from(Product)
+      .where(eq(Product.id, id))
       .limit(1);
 
     if (!product) return next(new ErrorHandler("Product not found", 404));
@@ -180,7 +181,7 @@ export const getProductById = async (req, res, next) => {
 export const createProduct = async (req, res, next) => {
   try {
     const data = validateProductData(pickAllowedFields(req.body));
-    const [product] = await db.insert(products).values(data).returning();
+    const [product] = await db.insert(Product).values(data).returning();
     res.status(201).json(product);
   } catch (error) {
     handleError(error, next);
@@ -193,9 +194,9 @@ export const updateProduct = async (req, res, next) => {
     const data = validateProductData(pickAllowedFields(req.body), { partial: true });
 
     const [product] = await db
-      .update(products)
+      .update(Product)
       .set({ ...data, updatedAt: new Date() })
-      .where(eq(products.id, id))
+      .where(eq(Product.id, id))
       .returning();
 
     if (!product) return next(new ErrorHandler("Product not found", 404));
@@ -209,9 +210,9 @@ export const deleteProduct = async (req, res, next) => {
   try {
     const id = parseId(req.params.id);
     const [deleted] = await db
-      .delete(products)
-      .where(eq(products.id, id))
-      .returning({ id: products.id });
+      .delete(Product)
+      .where(eq(Product.id, id))
+      .returning({ id: Product.id });
 
     if (!deleted) return next(new ErrorHandler("Product not found", 404));
     res.json({ message: "Product deleted successfully" });
