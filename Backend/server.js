@@ -2,6 +2,7 @@ import express from 'express';
 import 'dotenv/config';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
+import productRoutes from './routes/product.js';
 //import db from './config/db.js';
 //import { users } from './drizzle/schema.js';
 const app = express();
@@ -48,6 +49,7 @@ app.use(async(req,res,next)=>{
 })
 
  app.use('/api/user', authRoutes);
+ app.use('/api/product', productRoutes);
  
 
  export default app;

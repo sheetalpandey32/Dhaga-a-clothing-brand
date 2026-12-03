@@ -1,5 +1,5 @@
 // created a table
-import { pgTable, serial, varchar, pgEnum, timestamp, integer, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, pgEnum, timestamp, integer, text, numeric } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role",[
   "user",
@@ -25,6 +25,17 @@ export const oauthAccounts = pgTable("oauth_accounts", {
   provider: providerEnum("provider").notNull(), //add the provider based on your requirements like google, facebook, github etc.
   providerAccountId: varchar("provider_account_id", { length: 255 }).notNull().unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const products = pgTable('products', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 255 }).notNull(),
+  description: text('description'),
+  price: numeric('price', { precision: 10, scale: 2 }).notNull(),
+  stock: integer('stock').notNull().default(0),
+  imageUrl: text('image_url'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
 
