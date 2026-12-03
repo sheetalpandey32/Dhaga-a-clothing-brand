@@ -15,6 +15,38 @@ app.listen(PORT, () => {
     credentials: true
  }));
  app.use(express.json());
+
+//apply arcjet rate limiting 
+app.use(async(req,res,next)=>{
+  try{
+    const decision = await aj.protect(req,{
+      requested:1 // specifies that each request consumes 1 token
+    })
+    if(decision.isDenied()){
+      if(decision.isRateLimit()){
+        res.status(429).json({ message: "Too many requests." });
+      }
+      else if(decision.isBot()){
+        res.status(403).json({ message: "Bot access denied." });
+      }else{
+        res.status(403).json({ message: "Forbidden" });
+      }
+       return
+    }
+        //spoofed bot - which acts like a trusted bot is not trusted
+
+     if(decision.results.some((result)=> result.reason.isBot() && result.reason.isSpoofed())) {
+      res.status(403).json({ error: "Spoofed bot detected "});
+      return;
+    } 
+
+    next();
+  }catch(error){
+     console.error("Error in Arcjet protection middleware:", error);
+     next(error);
+  }
+})
+
  app.use('/api/user', authRoutes);
  
 

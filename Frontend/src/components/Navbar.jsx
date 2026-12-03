@@ -57,7 +57,7 @@ export default function Navbar() {
               aria-label="Clothza"
               className={`${brandFont.className} -ml-60 text-2xl text-[#3D4A3A] `}
                >
-                 Clothza
+                 Dhaga
                  </Link>
                 
 				<div className="flex flex-1 gap-10  items-center justify-center max-w-300 min-h-20">
