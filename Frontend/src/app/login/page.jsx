@@ -1,7 +1,6 @@
 'use client';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from 'next/link';
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/hooks/useAuth.js";
 import {
   AuthCard,
@@ -12,37 +11,44 @@ import {
   FormError,
 } from "@/src/components/authShared";
 
+const GOOGLE_ERRORS = {
+  google_cancelled: "Google sign-in was cancelled.",
+  google_expired: "Google sign-in took too long. Please try again.",
+  google_unverified: "Your Google email isn't verified.",
+  google_failed: "Google sign-in failed. Try again.",
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
-  const router = useRouter();
+
+  // Show errors sent back from the Google callback (?error=google_failed)
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error");
+    if (code) setError(GOOGLE_ERRORS[code] || GOOGLE_ERRORS.google_failed);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      await login({ email, password });
-      router.push('/');
-      router.refresh();
+      await login({ email, password }); // AuthContext redirects on success
     } catch (err) {
-      setError(err?.message || "Unable to sign in. Try again.");
+      setError(err.message || "Unable to sign in. Try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  async function handleGoogle() {
+  const handleGoogle = () => {
     setError("");
-    try {
-      router.push("http://localhost:8000/api/user/google");
-    } catch (err) {
-      setError(err?.message || "Google sign-in failed. Try again.");
-    }
- }
+    setLoading(true);
+    loginWithGoogle(); // leaves the page and goes to Google
+  };
 
   return (
     <AuthCard
@@ -54,7 +60,7 @@ export default function LoginPage() {
         "Cancel eligible orders anytime",
       ]}
     >
-      <GoogleButton onClick={handleGoogle} />
+      <GoogleButton onClick={handleGoogle} disabled={loading} />
       <OrDivider />
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>

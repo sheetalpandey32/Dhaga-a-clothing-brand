@@ -3,9 +3,9 @@ import * as authController from '../controllers/authController.js';
 
 const router = express.Router();
 
-router.get('/google', authController.getGoogleLoginPage);
+router.get('/auth/google/', authController.getGoogleLoginPage);
 router.get('/google/callback', authController.googleCallback); // was missing
-
+    
 router.post('/login', authController.login);
 router.get('/logout', authController.logout);
 router.post('/register', authController.register);

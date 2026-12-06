@@ -5,6 +5,8 @@ import authRoutes from './routes/auth.js';
 import productRoutes from './routes/product.js';
 import categoryRoutes from './routes/category.js';
 import aj from './lib/arcjet.js';
+import cookieParser from 'cookie-parser';
+
 //import db from './config/db.js';
 //import { users } from './drizzle/schema.js';
 const app = express();
@@ -46,6 +48,9 @@ app.use(async(req,res,next)=>{
      next(error);
   }
 })
+
+//adding cookie parser middleware to parse cookies from incoming requests
+app.use(cookieParser());
 
  app.use('/api/user', authRoutes);
  app.use('/api/category', categoryRoutes);

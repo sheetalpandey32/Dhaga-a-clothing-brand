@@ -1,11 +1,48 @@
 import { User } from '../models/user.js';
 import ErrorHandler from '../utils/errorHandler.js';
-import sendToken from '../utils/sendToken.js';
 import jwt from 'jsonwebtoken';
 import { promisify } from 'node:util';
 import { randomBytes } from 'node:crypto';
 
+// ---------- helpers (read env at call time, not import time) ----------
+const frontendUrl = () => process.env.FRONTEND_URL || 'http://localhost:3000';
 
+const authCookieOptions = () => {
+    const isProd = process.env.NODE_ENV === 'production';
+    return {
+        httpOnly: true,
+        secure: isProd,
+        // 'none' lets the cookie work when frontend and backend are on different domains in production
+        sameSite: isProd ? 'none' : 'lax',
+        path: '/',
+    };
+};
+
+const signToken = (id) =>
+    jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
+
+const setAuthCookie = (res, userId) => {
+    const days = Number(process.env.JWT_COOKIE_EXPIRES_IN || process.env.JWT_COOKIE_EXPIRE || 7);
+    res.cookie('jwt', signToken(userId), {
+        ...authCookieOptions(),
+        expires: new Date(Date.now() + days * 24 * 60 * 60 * 1000),
+    });
+};
+
+const stateCookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax', // must be lax so it's sent when Google redirects back
+    path: '/',
+});
+
+// Send the user back to the frontend login page with an error code
+const googleFail = (res, code) => {
+    res.clearCookie('google_oauth_state', stateCookieOptions());
+    return res.redirect(`${frontendUrl()}/login?error=${code}`);
+};
+
+// ---------- email / password ----------
 export const register = async (req, res, next) => {
     try {
         const { name, email, password, confirmPassword } = req.body;
@@ -13,15 +50,12 @@ export const register = async (req, res, next) => {
         if (!name || !email || !password || !confirmPassword) {
             return next(new ErrorHandler('Please fill all the required fields', 400));
         }
-
         if (typeof email !== 'string' || typeof password !== 'string') {
             return next(new ErrorHandler('Invalid email or password format', 400));
         }
-
         if (password !== confirmPassword) {
             return next(new ErrorHandler('Password and confirm password do not match', 400));
         }
-
         if (password.length < 8) {
             return next(new ErrorHandler('The minimum length of a password should be 8', 400));
         }
@@ -31,9 +65,11 @@ export const register = async (req, res, next) => {
             return next(new ErrorHandler('Email already exists', 400));
         }
 
-        // User.create expects confirmPassword and hashes the password itself
-        await User.create({ name, email, password, confirmPassword });
-        return res.redirect('/login');
+        const created = await User.create({ name, email, password, confirmPassword });
+        const user = await User.findById(created.id); // safe copy without the hash
+
+        setAuthCookie(res, created.id);
+        return res.status(201).json({ success: true, user });
     } catch (error) {
         return next(error);
     }
@@ -46,13 +82,10 @@ export const login = async (req, res, next) => {
         if (!email || !password) {
             return next(new ErrorHandler('Please provide an email and password', 400));
         }
-
         if (typeof email !== 'string' || typeof password !== 'string') {
             return next(new ErrorHandler('Invalid email or password format', 400));
         }
 
-        // verifyLogin finds the user, checks passwordHash with bcrypt,
-        // and returns the user without the hash
         let user;
         try {
             user = await User.verifyLogin(email, password);
@@ -60,46 +93,19 @@ export const login = async (req, res, next) => {
             if (error.message === 'Invalid email or password') {
                 return next(new ErrorHandler('Invalid email or password', 401));
             }
-            throw error; // real errors (DB down, etc.) go to the error handler
+            throw error;
         }
 
-        const token = jwt.sign(
-            { id: user.id },
-            process.env.JWT_SECRET,
-            { expiresIn: process.env.JWT_EXPIRE || '7d' },
-        );
-
-        const cookieExpiresIn = Number(
-            process.env.JWT_COOKIE_EXPIRES_IN || process.env.JWT_COOKIE_EXPIRE || 7,
-        );
-
-        return res
-            .status(200)
-            .cookie('jwt', token, {
-                expires: new Date(Date.now() + cookieExpiresIn * 24 * 60 * 60 * 1000),
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'strict',
-            })
-            .json({ success: true });
+        setAuthCookie(res, user.id);
+        return res.status(200).json({ success: true, user });
     } catch (error) {
         return next(error);
     }
 };
 
 export const logout = (req, res) => {
-    return res
-        .status(200)
-        .cookie('jwt', '', {
-            expires: new Date(Date.now()),
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-        })
-        .json({
-            success: true,
-            message: 'Logged out successfully',
-        });
+    res.clearCookie('jwt', authCookieOptions());
+    return res.status(200).json({ success: true, message: 'Logged out successfully' });
 };
 
 export const getUserProfile = async (req, res, next) => {
@@ -108,53 +114,50 @@ export const getUserProfile = async (req, res, next) => {
         if (!user) {
             return next(new ErrorHandler('User is not authenticated', 401));
         }
-
         return res.status(200).json({ success: true, user });
     } catch (error) {
         return next(error);
     }
 };
 
-export const protect = async ( req, res, next)=>{
-    try{
-        let token ;
-        if(
-            req.headers.authorization && 
-            req.headers.authorization.startsWith("Bearer")
-        ){
-            token = req.headers.authorization.split(" ")[1];
-        }else if ( req.cookies && req.cookies.jwt ){
-            token = req.cookies.jwt;
+export const protect = async (req, res, next) => {
+    try {
+        let token;
+        if (req.headers.authorization?.startsWith('Bearer ')) {
+            token = req.headers.authorization.split(' ')[1];
+        } else if (req.cookies?.jwt) {
+            token = req.cookies.jwt; // was req.cookies.token
         }
-        if(!token){
-            return next(new ErrorHandler(" You are not logged in! Please logged in to get the access.",401));
+
+        if (!token || token === 'null' || token === 'undefined') {
+            return next(new ErrorHandler('You are not logged in! Please log in to get access.', 401));
         }
-        const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
+
+        let decoded;
+        try {
+            decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
+        } catch {
+            return next(new ErrorHandler('Your session has expired. Please log in again.', 401));
+        }
+
         const currentUser = await User.findById(decoded.id);
-
-        if(!currentUser){
-            return next(new ErrorHandler("User no longer exists. Please login again"));
-
+        if (!currentUser) {
+            return next(new ErrorHandler('User no longer exists. Please log in again.', 401));
         }
-         if (currentUser.changedPasswordAfter(decoded.iat)) {
-      return next(
-        new ErrorHandler(
-          "User recently changed password! Please log in again.",
-          401,
-        ),
-      );
+
+        if (currentUser.changedPasswordAfter?.(decoded.iat)) {
+            return next(new ErrorHandler('User recently changed password! Please log in again.', 401));
+        }
+
+        req.user = currentUser;
+        next();
+    } catch (err) {
+        next(err);
     }
-     req.user = currentUser;
-    next();
-  } catch (err) {
-    next(err);
-  }
 };
 
-
-export const getGoogleLoginPage = async (req, res, next) => {
-    if (req.user) return res.redirect('/');
-
+// ---------- Google OAuth (redirect flow) ----------
+export const getGoogleLoginPage = (req, res, next) => {
     const { GOOGLE_CLIENT_ID, GOOGLE_REDIRECT_URI } = process.env;
     if (!GOOGLE_CLIENT_ID || !GOOGLE_REDIRECT_URI) {
         return next(new ErrorHandler('Google login is not configured', 500));
@@ -168,44 +171,32 @@ export const getGoogleLoginPage = async (req, res, next) => {
         response_type: 'code',
         scope: 'openid email profile',
         state,
+        prompt: 'select_account',
     }).toString();
 
     return res
-        .cookie('google_oauth_state', state, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: 10 * 60 * 1000,
-        })
+        .cookie('google_oauth_state', state, { ...stateCookieOptions(), maxAge: 10 * 60 * 1000 })
         .redirect(authorizationUrl.toString());
 };
 
-export const googleCallback = async (req, res, next) => {
+export const googleCallback = async (req, res) => {
     try {
         const { code, state, error } = req.query;
-
-        if (error) {
-            return next(new ErrorHandler('Google login was cancelled or denied', 401));
-        }
-
-        if (!code || !state) {
-            return next(new ErrorHandler('Invalid Google login response', 400));
-        }
+console.log('Google callback:', {
+  host: req.headers.host,
+  cookies: req.cookies,
+  stateFromGoogle: req.query.state,
+});
+        if (error) return googleFail(res, 'google_cancelled');
+        if (!code || !state) return googleFail(res, 'google_failed');
 
         const savedState = req.cookies?.google_oauth_state;
-        if (!savedState || savedState !== state) {
-            return next(new ErrorHandler('Invalid or expired Google login state', 400));
-        }
+        if (!savedState || savedState !== state) return googleFail(res, 'google_expired');
 
-        const {
-            GOOGLE_CLIENT_ID,
-            GOOGLE_CLIENT_SECRET,
-            GOOGLE_REDIRECT_URI,
-            JWT_SECRET,
-        } = process.env;
-
+        const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = process.env;
         if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_REDIRECT_URI) {
-            return next(new ErrorHandler('Google login is not configured', 500));
+            console.error('Google login env vars missing');
+            return googleFail(res, 'google_failed');
         }
 
         const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
@@ -219,27 +210,24 @@ export const googleCallback = async (req, res, next) => {
                 grant_type: 'authorization_code',
             }),
         });
-
         const tokenData = await tokenResponse.json();
         if (!tokenResponse.ok || !tokenData.access_token) {
-            return next(new ErrorHandler('Unable to authenticate with Google', 401));
+            console.error('Google token exchange failed:', tokenData);
+            return googleFail(res, 'google_failed');
         }
 
         const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
             headers: { Authorization: `Bearer ${tokenData.access_token}` },
         });
-
         const googleProfile = await profileResponse.json();
         if (!profileResponse.ok || !googleProfile.email) {
-            return next(new ErrorHandler('Unable to retrieve Google account information', 401));
+            return googleFail(res, 'google_failed');
         }
-
         if (googleProfile.verified_email === false) {
-            return next(new ErrorHandler('Google email is not verified', 401));
+            return googleFail(res, 'google_unverified');
         }
 
         let user = await User.findByEmail(googleProfile.email);
-
         if (!user) {
             const password = randomBytes(32).toString('hex');
             user = await User.create({
@@ -249,41 +237,13 @@ export const googleCallback = async (req, res, next) => {
                 confirmPassword: password,
             });
         }
+        if (!user) return googleFail(res, 'google_failed');
 
-        if (!user) {
-            return next(new ErrorHandler('Unable to log in the Google account', 401));
-        }
-
-        const token = jwt.sign(
-            { id: user.id },
-            JWT_SECRET,
-            { expiresIn: process.env.JWT_EXPIRE || '7d' },
-        );
-
-        const cookieDays = Number(
-            process.env.JWT_COOKIE_EXPIRES_IN || process.env.JWT_COOKIE_EXPIRE || 7,
-        );
-
-        res.clearCookie('google_oauth_state', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-        });
-
-        return res
-            .status(200)
-            .cookie('jwt', token, {
-                expires: new Date(Date.now() + cookieDays * 24 * 60 * 60 * 1000),
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'strict',
-            })
-            .redirect(`${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
+        res.clearCookie('google_oauth_state', stateCookieOptions());
+        setAuthCookie(res, user.id);
+        return res.redirect(`${frontendUrl()}/account`);
     } catch (error) {
-        return next(error);
+        console.error('Google callback error:', error);
+        return googleFail(res, 'google_failed');
     }
 };
-
-
-
-

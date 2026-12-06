@@ -40,7 +40,7 @@ api.interceptors.response.use(
 
     if (typeof window !== 'undefined' && error.response?.status === 401) {
       const url = error.config?.url || '';
-      const isAuthEndpoint = url.includes('/user/login') || url.includes('/user/signup');
+      const isAuthEndpoint = url.includes('/user/login') || url.includes('/user/register');
       if (!isAuthEndpoint) {
         localStorage.removeItem('token');
         window.dispatchEvent(new Event(AUTH_EVENT));

@@ -2,29 +2,33 @@
 
 import { useState } from 'react';
 import emailjs from '@emailjs/browser';
+import { TiLocationOutline } from "react-icons/ti";
+import { IoMdMailOpen } from "react-icons/io";
+import { IoCallOutline } from "react-icons/io5";
+import { TbClockHour10 } from "react-icons/tb";
 
 const contactDetails = [
 	{
 		title: 'Visit Us',
 		value: 'Kathmandu, Nepal',
-		icon: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+		icon:<TiLocationOutline size={27} />,
 	},
 	{
 		title: 'Email',
 		value: 'helloclothza@gmail.com',
 		href: 'mailto:helloclothza@gmail.com',
-		icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+		icon: <IoMdMailOpen size={27} />,
 	},
 	{
 		title: 'Call us',
 		value: '+977-9812345678',
 		href: 'tel:+9779812345678',
-		icon: <path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2 3a14 14 0 0 1-7-7l3-2-2-5H7Z" />,
+		icon: <IoCallOutline size={27} />,
 	},
 	{
 		title: 'Hours',
 		value: 'Mon–Fri, 9:00 AM–6:00 PM',
-		icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+		icon: <TbClockHour10 size={27} />,
 	},
 ];
 

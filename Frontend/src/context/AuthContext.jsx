@@ -1,81 +1,109 @@
-//login state, user info
-
 'use client';
 
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { authService } from '@/src/services/authService' ;
-import { AUTH_EVENT } from '@/src/services/api';
+import { authService } from '@/src/services/authService.js';
+import { AUTH_EVENT } from '@/src/services/api.js';
 
 export const AuthContext = createContext(null);
 
-export const AuthProvider = ({children}) => {
-   // use state is used to store the changing data and the below two line code is used to create two different state
-    const [user , setUser] = useState(null);
-    const [loading , setLoading] = useState(true);
-    const router = useRouter();
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
-    useEffect(() => {
-  const verifyUser = async () => {
-    const token = localStorage.getItem('token');
+const toError = (error, fallback) =>
+  new Error(error?.response?.data?.message || error?.message || fallback);
 
-    if (token) {
-      try {
-        const data = await authService.getprofile();
-        setUser(data.user || data);
-      } catch (error) {
-        console.error('Session verification failed:', error);
-        localStorage.removeItem('token');
-        setUser(null);
-      }
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const userRef = useRef(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  // Ask the backend who is logged in (the httpOnly cookie is sent automatically)
+  const refreshUser = useCallback(async () => {
+    try {
+      const data = await authService.getprofile();
+      const u = data.user || data.data?.user || null;
+      setUser(u);
+      return u;
+    } catch {
+      setUser(null);
+      return null;
     }
+  }, []);
 
-    setLoading(false);
+  // Restore the session on first load (also runs after the Google redirect)
+  useEffect(() => {
+    localStorage.removeItem('token'); // leftover from the old token setup
+    refreshUser().finally(() => setLoading(false));
+  }, [refreshUser]);
+
+  // A 401 anywhere: clear the user. Only redirect if they *were* logged in,
+  // so guests browsing the shop aren't bounced to /login.
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      const wasLoggedIn = !!userRef.current;
+      setUser(null);
+      if (wasLoggedIn) router.push('/login');
+    };
+    window.addEventListener(AUTH_EVENT, handleUnauthorized);
+    return () => window.removeEventListener(AUTH_EVENT, handleUnauthorized);
+  }, [router]);
+
+  const goAfterLogin = (u, fallback = '/account') => {
+    router.push(u?.role === 'admin' ? '/admin' : fallback);
+    router.refresh();
   };
 
-  verifyUser();
- }, []);
-
- // Any request that comes back 401 (expired/invalid token) clears login state here too.
- useEffect(() => {
-   const handleUnauthorized = () => {
-     setUser(null);
-     router.push('/login');
-   };
-   window.addEventListener(AUTH_EVENT, handleUnauthorized);
-   return () => window.removeEventListener(AUTH_EVENT, handleUnauthorized);
- }, [router]);
-
- const login = async (credentials) => {
+  const login = async (credentials) => {
     try {
       const data = await authService.login(credentials);
-      const loggedInUser = data.data?.user || data.user;
-      localStorage.setItem('token', data.token);
-      setUser(loggedInUser);
-      router.push(loggedInUser?.role === 'admin' ? '/admin' : '/');
+      const u = data.user || (await refreshUser());
+      if (!u) throw new Error('Login failed');
+      setUser(u);
+      goAfterLogin(u);
+      return u;
+    } catch (error) {
+      throw toError(error, 'Login failed');
     }
-    catch (error){
-        throw error.response?.data?.message || 'Login failed';
-    }
- }
- const register = async (userData) =>{
-    try{
-        const data = await authService.signup(userData);
-        localStorage.setItem('token', data.token);
-        setUser(data.data?.user || data.user);
-        router.push('/');
+  };
 
-    }catch(error){
-        throw error.response?.data?.message || 'Registration failed';
+  const register = async (userData) => {
+    try {
+      const data = await authService.signup(userData);
+      const u = data.user || (await refreshUser());
+      if (!u) throw new Error('Registration failed');
+      setUser(u);
+      goAfterLogin(u, '/');
+      return u;
+    } catch (error) {
+      throw toError(error, 'Registration failed');
     }
- }
- const logout = async () =>{
-    localStorage.removeItem('token');
+  };
+
+  // Full-page redirect to the backend, which redirects to Google
+  const loginWithGoogle = () => {
+    window.location.href = `${API_URL}/auth/google`;
+  };
+
+  const logout = async () => {
+    try {
+      await authService.logout(); // clears the httpOnly cookie on the server
+    } catch {
+      // ignore – still log out locally
+    }
     setUser(null);
     router.push('/login');
- }
- return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    router.refresh();
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, loginWithGoogle, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );
