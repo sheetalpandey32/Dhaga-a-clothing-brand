@@ -11,8 +11,9 @@ export default function Sidebar() {
       <nav>
         <ul>
           <li className="mb-2"><a href="/admin/dashboard" className="hover:underline">Dashboard</a></li>
-          <li className="mb-2"><a href="/admin/users" className="hover:underline">Users</a></li>
           <li className="mb-2"><a href="/admin/products" className="hover:underline">Products</a></li>
+          <li className="mb-2"><a href="/admin/category" className="hover:underline">Category</a></li>
+          <li className="mb-2"><a href="/admin/users" className="hover:underline">Users</a></li>
           <li className="mb-2"><a href="/admin/orders" className="hover:underline">Orders</a></li>
         </ul>
       </nav>
