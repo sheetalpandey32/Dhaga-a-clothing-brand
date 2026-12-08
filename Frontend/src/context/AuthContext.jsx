@@ -1,16 +1,13 @@
 'use client';
 
-import { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/src/services/authService.js';
-import { AUTH_EVENT } from '@/src/services/api.js';
+import { AUTH_EVENT, getErrorMessage } from '@/src/services/api.js';
 
 export const AuthContext = createContext(null);
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-
-const toError = (error, fallback) =>
-  new Error(error?.response?.data?.message || error?.message || fallback);
+const homeFor = (user) => (user?.role === 'admin' ? '/admin' : '/account');
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -22,89 +19,100 @@ export const AuthProvider = ({ children }) => {
     userRef.current = user;
   }, [user]);
 
-  // Ask the backend who is logged in (the httpOnly cookie is sent automatically)
+  // Ask the API who is logged in (the httpOnly cookie is sent automatically).
   const refreshUser = useCallback(async () => {
     try {
-      const data = await authService.getprofile();
-      const u = data.user || data.data?.user || null;
-      setUser(u);
-      return u;
+      const data = await authService.getProfile();
+      setUser(data.user ?? null);
+      return data.user ?? null;
     } catch {
       setUser(null);
       return null;
     }
   }, []);
 
-  // Restore the session on first load (also runs after the Google redirect)
+  // Restore the session on first load (also runs after the Google redirect).
   useEffect(() => {
-    localStorage.removeItem('token'); // leftover from the old token setup
-    refreshUser().finally(() => setLoading(false));
-  }, [refreshUser]);
+    localStorage.removeItem('token'); // leftover from the old localStorage-token setup
+    let cancelled = false;
+    authService
+      .getProfile()
+      .then((data) => !cancelled && setUser(data.user ?? null))
+      .catch(() => !cancelled && setUser(null))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  // A 401 anywhere: clear the user. Only redirect if they *were* logged in,
+  // A 401 on any request: clear the user. Only redirect if they *were* logged in,
   // so guests browsing the shop aren't bounced to /login.
   useEffect(() => {
     const handleUnauthorized = () => {
       const wasLoggedIn = !!userRef.current;
       setUser(null);
-      if (wasLoggedIn) router.push('/login');
+      if (wasLoggedIn) router.push('/login?error=session_expired');
     };
     window.addEventListener(AUTH_EVENT, handleUnauthorized);
     return () => window.removeEventListener(AUTH_EVENT, handleUnauthorized);
   }, [router]);
 
-  const goAfterLogin = (u, fallback = '/account') => {
-    router.push(u?.role === 'admin' ? '/admin' : fallback);
-    router.refresh();
-  };
+  const login = useCallback(
+    async (credentials, redirectTo) => {
+      try {
+        const { user: u } = await authService.login(credentials);
+        setUser(u);
+        router.replace(redirectTo || homeFor(u));
+        return u;
+      } catch (error) {
+        throw new Error(getErrorMessage(error, 'Login failed'));
+      }
+    },
+    [router]
+  );
 
-  const login = async (credentials) => {
-    try {
-      const data = await authService.login(credentials);
-      const u = data.user || (await refreshUser());
-      if (!u) throw new Error('Login failed');
-      setUser(u);
-      goAfterLogin(u);
-      return u;
-    } catch (error) {
-      throw toError(error, 'Login failed');
-    }
-  };
+  const register = useCallback(
+    async (userData, redirectTo) => {
+      try {
+        const { user: u } = await authService.signup(userData);
+        setUser(u);
+        router.replace(redirectTo || homeFor(u));
+        return u;
+      } catch (error) {
+        throw new Error(getErrorMessage(error, 'Registration failed'));
+      }
+    },
+    [router]
+  );
 
-  const register = async (userData) => {
-    try {
-      const data = await authService.signup(userData);
-      const u = data.user || (await refreshUser());
-      if (!u) throw new Error('Registration failed');
-      setUser(u);
-      goAfterLogin(u, '/');
-      return u;
-    } catch (error) {
-      throw toError(error, 'Registration failed');
-    }
-  };
+  const loginWithGoogle = useCallback(() => {
+    window.location.assign(authService.googleLoginUrl());
+  }, []);
 
-  // Full-page redirect to the backend, which redirects to Google
-  const loginWithGoogle = () => {
-    window.location.href = `${API_URL}/auth/google`;
-  };
-
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authService.logout(); // clears the httpOnly cookie on the server
     } catch {
-      // ignore – still log out locally
+      // still log out locally
     }
     setUser(null);
-    router.push('/login');
-    router.refresh();
-  };
+    router.replace('/login');
+  }, [router]);
 
-  return (
-    <AuthContext.Provider
-      value={{ user, loading, login, register, logout, loginWithGoogle, refreshUser }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      isAuthenticated: !!user,
+      isAdmin: user?.role === 'admin',
+      login,
+      register,
+      logout,
+      loginWithGoogle,
+      refreshUser,
+    }),
+    [user, loading, login, register, logout, loginWithGoogle, refreshUser]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

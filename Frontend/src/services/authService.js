@@ -1,26 +1,10 @@
-//login, register, logout
-import api from './api'
-
+import api, { API_BASE_URL } from './api';
 
 export const authService = {
-  login: async (credentials) => {
-    const response = await api.post("/login", credentials);
-    return response.data;
-  },
-  signup: async (userData) => {
-    const response = await api.post("/register", userData);
-    return response.data;
-  },
-  getProfile: async () => {
-    const response = await api.get("/me");
-    return response.data;
-  },
-  logout: async () => {
-    const response = await api.get("/logout");
-    return response.data;
-  },
-  googleLogin: async (code) => {
-  const res = await api.post('/auth/google', { code });
-  return res.data;
-},
+  login: async (credentials) => (await api.post('/user/login', credentials)).data,
+  signup: async (userData) => (await api.post('/user/register', userData)).data,
+  getProfile: async () => (await api.get('/user/me')).data,
+  logout: async () => (await api.post('/user/logout')).data,
+  // Full-page redirect: API -> Google -> API callback -> frontend
+  googleLoginUrl: () => `${API_BASE_URL}/user/google`,
 };

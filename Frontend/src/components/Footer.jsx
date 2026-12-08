@@ -1,52 +1,106 @@
+"use client";
 
-import React from "react";
 import Link from "next/link";
-import { Bodoni_Moda } from "next/font/google";
-import { LuMapPin } from "react-icons/lu";
-import { FaPhoneAlt } from "react-icons/fa";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import { FiInstagram, FiFacebook, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { Logo } from "./Navbar";
 
-const brandFont = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["600"],
-  style: ["italic"],                                        
-});
+const COLUMNS = [
+  {
+    title: "Explore",
+    links: [
+      ["Shop", "/#collection"],
+      ["Collections", "/#categories"],
+      ["Our Story", "/about"],
+      ["Contact", "/contact"],
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      ["FAQ", "/faq"],
+      ["Shipping & Returns", "/shipping"],
+      ["My Orders", "/account"],
+      ["Privacy Policy", "/privacy-policy"],
+    ],
+  },
+];
 
-export default function Footer() {
-	return (
-		<footer className="about-footer bg-[#F5F0E8] px-[6%] py-5 font-[Arial,sans-serif] text-[#3D4A3A]">
-			<div className="mx-auto grid max-w-400 grid-cols-1 gap-6 min-[800px]:grid-cols-2 min-[1300px]:grid-cols-[1.2fr_1fr_1fr_1.2fr]">
-				<Link href="/" className={`${brandFont.className} mx-auto w-full text-center text-2xl font-extrabold text-inherit no-underline`}>
-					Dhaga<span className="text-[#bd6849]">.</span>
-				</Link>
-
-				<nav aria-label="Main navigation">
-					<h2 className="mb-2 text-xl font-bold">Explore</h2>
-					{[["Home", "/"], ["Shop", "/shop"], ["About Us", "/about"], ["Contact", "/contact"]].map(([label, href]) => (
-						<a key={label} href={href} className="mb-2 block text-base text-[#3D4A3A] no-underline">{label}</a>
-					))}
-				</nav>
-
-				<nav aria-label="Support links">
-					<h2 className="mb-2 text-xl font-bold">Support</h2>
-					{[["FAQ", "/faq"], ["Shipping & Returns", "/shipping"], ["Track Order", "/track-order"], ["Privacy Policy", "/privacy-policy"]].map(([label, href]) => (
-						<a key={label} href={href} className="mb-2 block text-base text-[#3D4A3A] no-underline">{label}</a>
-					))}
-				</nav>
-
-				<section aria-label="Contact information">
-					<h2 className="mb-2 text-xl font-bold">Contact</h2>
-					<p className="flex items-start gap-2 text-base leading-normal text-[#3D4A3A]">
-						<span aria-hidden="true"><LuMapPin size={22} /></span>
-						<span>Kathmandu, Nepal</span>
-					</p>
-					<p className="flex items-start gap-2 text-base leading-normal text-[#3D4A3A]">
-						<span aria-hidden="true"><FaPhoneAlt size={22} /></span>
-						<a href="tel:+977-0000000000" className="text-base  text-[#3D4A3A] no-underline">+977-9812345678</a>
-					</p>
-				</section>
-			</div>
-		</footer>
-	);
+// Read the year on the client only, so the prerendered shell stays static.
+const noop = () => () => {};
+function Year() {
+  return useSyncExternalStore(noop, () => new Date().getFullYear(), () => null);
 }
 
-      
+export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
+
+  return (
+    <footer className="mt-auto border-t border-cream-300 bg-cream-200/60 text-ink-700">
+      <div className="container-page grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:py-20">
+        <div className="max-w-xs">
+          <Logo className="text-3xl" />
+          <p className="mt-4 text-sm leading-relaxed text-ink-500">
+            Thoughtfully made pieces inspired by the colours, craft and stories of Nepal.
+          </p>
+          <div className="mt-6 flex gap-3">
+            {[
+              [FiInstagram, "Instagram", "https://instagram.com"],
+              [FiFacebook, "Facebook", "https://facebook.com"],
+              [FiMail, "Email", "/contact"],
+            ].map(([Icon, label, href]) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className="grid h-10 w-10 place-items-center rounded-full border border-cream-400 text-ink-700 transition hover:border-brand-800 hover:bg-brand-800 hover:text-cream-50"
+              >
+                <Icon size={16} />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {COLUMNS.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <h2 className="eyebrow mb-5 text-ink-500">{col.title}</h2>
+            <ul className="space-y-3">
+              {col.links.map(([label, href]) => (
+                <li key={label}>
+                  <Link href={href} className="link-underline text-[15px] text-ink-700 transition hover:text-brand-800">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        <section aria-label="Contact information">
+          <h2 className="eyebrow mb-5 text-ink-500">Visit us</h2>
+          <ul className="space-y-4 text-[15px]">
+            <li className="flex gap-3">
+              <FiMapPin className="mt-1 shrink-0 text-clay-500" />
+              <span>Kathmandu, Nepal<br /><span className="text-sm text-ink-500">Every day · 10 AM – 7 PM</span></span>
+            </li>
+            <li className="flex gap-3">
+              <FiPhone className="mt-1 shrink-0 text-clay-500" />
+              <a href="tel:+9779812345678" className="transition hover:text-brand-800">+977 981-2345678</a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div className="border-t border-cream-300">
+        <div className="container-page flex flex-col items-center justify-between gap-2 py-6 text-xs text-ink-500 sm:flex-row">
+          <p>© <Year /> Dhaga. Made with care in Nepal.</p>
+          <p className="tracking-wide">Free delivery in Nepal on orders over Rs. 5,000</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

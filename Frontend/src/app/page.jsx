@@ -19,10 +19,10 @@ const categories = [
 ];
 
 /* Reusable class groups */
-const serif = "font-['Playfair_Display',serif]";
-const eyebrow = "text-md uppercase tracking-[.22em] text-[#d7b58b]";
+const serif = "font-serif";
+const eyebrow = "text-sm uppercase tracking-[.22em] text-[#d7b58b]";
 const button =
-	"mt-5 inline-flex cursor-pointer items-center gap-6 border-0 bg-[#c67855] px-5 py-[15px] text-md uppercase tracking-[.14em] text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#a85e42]";
+	"mt-5 inline-flex cursor-pointer items-center gap-6 border-0 bg-[#c67855] px-5 py-[15px] text-sm uppercase tracking-[.14em] text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#a85e42]";
 const filterBase =
 	"cursor-pointer rounded-none border border-[#d8d6cd] bg-transparent px-2 py-[9px] text-[10px] text-[#4a4b43] min-[420px]:px-[13px] min-[420px]:py-2.5 min-[420px]:text-[11px]";
 
@@ -44,28 +44,20 @@ export default function Home() {
 	}, [gender, category, size, sort]);
 
 	return (
-		<main className="bg-[#f7f5ef] font-['DM_Sans',sans-serif] text-[#24251f]">
-			<style jsx global>{`
-				@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
-				html { scroll-behavior: smooth; }
-				@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-				@keyframes reveal { from { opacity: .4; } to { opacity: 1; } }
-				@keyframes drift { from { background-position: center 38%; } to { background-position: center 48%; } }
-			`}</style>
-
-			<div className="bg-[#263d32] px-5 py-4 text-center text-md uppercase tracking-[.13em] text-[#f5f0e5]">
+		<main className="bg-cream-100 text-ink-900">
+			<div className="bg-brand-800 px-5 py-3 text-center text-[11px] uppercase tracking-[.16em] text-cream-100 sm:text-xs">
 				Free delivery in Nepal on orders over Rs. 5,000
 			</div>
 
 			<section className="relative mx-3 flex min-h-138 items-center overflow-hidden bg-[#48584a] text-white md:mx-5 md:min-h-153" id="home">
 				<div
-					className="absolute inset-0 bg-cover bg-position[center_38%] animate-[reveal_1.2s_ease_both,drift_18s_ease-in-out_infinite_alternate]"
+					className="absolute inset-0 bg-cover bg-[center_38%] animate-fade"
 					style={{
 						backgroundImage:
 							"linear-gradient(90deg, rgba(20,33,27,.77) 0%, rgba(20,33,27,.48) 45%, rgba(20,33,27,.03) 100%), url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2000&q=90')",
 					}}
 				/>
-					<div className="relative z-10 max-w-5xl px-[8%] py-20">
+					<div className="relative z-10 max-w-5xl animate-rise px-[8%] py-20">
 						<div className={eyebrow}>A little bit of home, wherever you go</div>
 						<h1 className={`${serif} mt-4 text-[clamp(44px,7vw,82px)] font-medium leading-[1.05]`}>
 							Made with care.<br />Made for you.
@@ -84,12 +76,12 @@ export default function Home() {
 			<section className="px-5 pb-18 pt-24 text-center " id="shop">
 				<div className={eyebrow}>A little bit of home, wherever you go</div>
 				<h2 className={`${serif} mt-2 text-[clamp(32px,4vw,48px)] font-medium leading-[1.15]`}>Find your kind of Dhaga.</h2>
-				<p className="mx-auto mt-3.5 max-w-140 text-md leading-[1.8] text-[#74756c]">
+				<p className="mx-auto mt-3.5 max-w-140 text-sm leading-[1.8] text-[#74756c]">
 					From slow mornings to big celebrations, discover pieces thoughtfully made by the hands and stories of Nepal.
 				</p>
 			</section>
 
-			<section className="grid grid-cols-1 gap-5 px-[5%] md:grid-cols-3 md:px-[7%]" aria-label="Shop by category">
+			<section className="grid scroll-mt-24 grid-cols-1 gap-5 px-[5%] md:grid-cols-3 md:px-[7%]" aria-label="Shop by category" id="categories">
 				{categories.map((item) => (
 					<a
 						className="group relative min-h-84 overflow-hidden bg-[#637064] text-white md:min-h-98"
@@ -111,7 +103,7 @@ export default function Home() {
 				))}
 			</section>
 
-			<section className="px-[5%] pb-19 pt-19 md:px-[7%] md:pb-23 md:pt-27" id="collection">
+			<section className="scroll-mt-20 px-[5%] pb-19 pt-19 md:px-[7%] md:pb-23 md:pt-27" id="collection">
 				<div className="mb-7 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
 					<div>
 						<div className={eyebrow}>Made for your everyday</div>

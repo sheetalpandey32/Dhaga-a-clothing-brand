@@ -1,34 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --secondary-color: #333333;
-  --background-color: #f9f9f9;
-  --surface-color: #ffffff;
-  --border-color: #e0e0e0;
-  --text-main: #333333;
-  --text-muted: #666666;
-  --error-color: #d32f2f;
-  --success-color: #388e3c;
-}
-
+/* ───────── Dhaga design tokens ───────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-logo: var(--font-bodoni), var(--font-playfair), serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Himalayan pine (primary) */
+  --color-brand-50: #f1f5f2;
+  --color-brand-100: #dde7e0;
+  --color-brand-200: #bccfc2;
+  --color-brand-300: #93b09c;
+  --color-brand-400: #6a8d75;
+  --color-brand-500: #4c6f58;
+  --color-brand-600: #3a5745;
+  --color-brand-700: #2f4739;
+  --color-brand-800: #263d32;
+  --color-brand-900: #1a2a22;
+
+  /* Terracotta clay (accent) */
+  --color-clay-50: #fbf3ef;
+  --color-clay-100: #f6e2d8;
+  --color-clay-200: #ecc2ae;
+  --color-clay-300: #df9c7e;
+  --color-clay-400: #d38563;
+  --color-clay-500: #c67855;
+  --color-clay-600: #a85e42;
+  --color-clay-700: #8a4a34;
+
+  /* Warm paper */
+  --color-cream-50: #fcfbf8;
+  --color-cream-100: #f7f5ef;
+  --color-cream-200: #f1ece2;
+  --color-cream-300: #e7dfd0;
+  --color-cream-400: #d8cdb8;
+
+  /* Brass */
+  --color-gold-300: #e0c29e;
+  --color-gold-400: #d7b58b;
+
+  /* Text */
+  --color-ink-300: #b4b3ab;
+  --color-ink-400: #98978e;
+  --color-ink-500: #74756c;
+  --color-ink-700: #3d4a3a;
+  --color-ink-900: #24251f;
+
+  --shadow-soft: 0 1px 2px rgb(36 37 31 / 0.04), 0 8px 24px -8px rgb(36 37 31 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(36 37 31 / 0.04), 0 24px 48px -16px rgb(36 37 31 / 0.22);
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.4s ease both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream-100 font-sans text-ink-900 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    @apply bg-brand-800 text-cream-100;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-700;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+}
+@utility eyebrow {
+  @apply text-xs font-medium uppercase tracking-[0.22em] text-clay-500;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-brand-800 text-cream-50 shadow-soft hover:bg-brand-900 hover:shadow-lift active:scale-[0.99];
+}
+@utility btn-accent {
+  @apply btn bg-clay-500 text-white hover:bg-clay-600 active:scale-[0.99];
+}
+@utility btn-ghost {
+  @apply btn border border-cream-400 bg-white/70 text-ink-900 hover:border-brand-700 hover:bg-white;
+}
+@utility card {
+  @apply rounded-3xl border border-cream-300/70 bg-white shadow-soft;
+}
+@utility link-underline {
+  @apply relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full;
 }

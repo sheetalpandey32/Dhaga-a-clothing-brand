@@ -93,12 +93,12 @@ export default function ContactPage() {
 	}
 
 	return (
-		<main className="min-h-screen bg-[#f4f4f4] px-6 py-12 font-serif text-black sm:py-20">
+		<main className="min-h-screen bg-cream-100 px-5 py-12 text-ink-900 sm:py-20">
 	<div className="mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-[1.3fr_1fr] lg:gap-x-24">
 
 		<header className="col-span-full text-center">
 			<p className="mb-3 text-md font-bold tracking-[2px] text-[#1E1E1C]">WE’RE HERE TO HELP</p>
-			<h1 className="text-[clamp(36px,5vw,52px)] font-bold tracking-[-1.5px]">Get in touch</h1>
+			<h1 className="font-serif text-[clamp(36px,5vw,52px)] font-medium tracking-tight">Get in touch</h1>
 			<p className="mx-auto mt-3.5 max-w-140 text-base leading-[1.7] text-[#3D4A3A]">Questions about an order or just want to say hello? We’d love to hear from you.</p>
 		</header>
 

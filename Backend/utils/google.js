@@ -1,71 +1,64 @@
-// Uses only fetch (Node 18+).
-// Reads GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI from process.env.
+// Google OAuth 2.0 (authorization-code flow + PKCE) using only fetch.
+import { createHash, randomBytes } from 'node:crypto';
+import env from '../config/env.js';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
+const GOOGLE_USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 
-function getConfig() {
-	const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = process.env;
-	if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_REDIRECT_URI) {
-		throw new Error('Missing GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, or GOOGLE_REDIRECT_URI');
-	}
+const base64url = (buf) => buf.toString('base64url');
 
-	return {
-		clientId: GOOGLE_CLIENT_ID,
-		clientSecret: GOOGLE_CLIENT_SECRET,
-		redirectUri: GOOGLE_REDIRECT_URI,
-	};
-}
+/** Fresh CSRF state + PKCE verifier for one login attempt. */
+export const createAuthRequest = () => {
+  const state = base64url(randomBytes(32));
+  const codeVerifier = base64url(randomBytes(32));
+  const codeChallenge = base64url(createHash('sha256').update(codeVerifier).digest());
 
-function getAuthorizationUrl(state) {
-	const { clientId, redirectUri } = getConfig();
-	const params = new URLSearchParams({
-		client_id: clientId,
-		redirect_uri: redirectUri,
-		response_type: 'code',
-		scope: 'openid email profile',
-		access_type: 'offline',
-		prompt: 'consent',
-	});
+  const url = new URL(GOOGLE_AUTH_URL);
+  url.search = new URLSearchParams({
+    client_id: env.google.clientId,
+    redirect_uri: env.google.redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256',
+    prompt: 'select_account',
+  }).toString();
 
-	if (state) params.set('state', state);
-	return `${GOOGLE_AUTH_URL}?${params.toString()}`;
-}
+  return { url: url.toString(), state, codeVerifier };
+};
 
-async function exchangeCodeForTokens(code) {
-	if (!code) throw new Error('Authorization code is required');
-	const { clientId, clientSecret, redirectUri } = getConfig();
-	const response = await fetch(GOOGLE_TOKEN_URL, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-		body: new URLSearchParams({
-			code,
-			client_id: clientId,
-			client_secret: clientSecret,
-			redirect_uri: redirectUri,
-			grant_type: 'authorization_code',
-		}),
-	});
+export const exchangeCodeForTokens = async (code, codeVerifier) => {
+  const response = await fetch(GOOGLE_TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      code_verifier: codeVerifier,
+      client_id: env.google.clientId,
+      client_secret: env.google.clientSecret,
+      redirect_uri: env.google.redirectUri,
+      grant_type: 'authorization_code',
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    throw new Error(data.error_description || data.error || 'Google token exchange failed');
+  }
+  return data;
+};
 
-	const data = await response.json();
-	if (!response.ok) {
-		throw new Error(data.error_description || data.error || 'Google token exchange failed');
-	}
-	return data;
-}
-
-async function getUserInfo(accessToken) {
-	if (!accessToken) throw new Error('Access token is required');
-	const response = await fetch(GOOGLE_USERINFO_URL, {
-		headers: { Authorization: `Bearer ${accessToken}` },
-	});
-
-	const data = await response.json();
-	if (!response.ok) {
-		throw new Error(data.error_description || data.error || 'Google user info request failed');
-	}
-	return data;
-}
-
-module.exports = { getAuthorizationUrl, exchangeCodeForTokens, getUserInfo };
+/** Returns the OpenID profile: { sub, email, email_verified, name, picture } */
+export const getUserInfo = async (accessToken) => {
+  const response = await fetch(GOOGLE_USERINFO_URL, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error_description || data.error || 'Google user info request failed');
+  }
+  return data;
+};

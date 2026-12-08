@@ -1,14 +1,17 @@
 import express from 'express';
 import * as authController from '../controllers/authController.js';
+import { protect } from '../middlewares/authRoles.js';
 
 const router = express.Router();
 
-router.get('/auth/google/', authController.getGoogleLoginPage);
-router.get('/google/callback', authController.googleCallback); // was missing
-    
-router.post('/login', authController.login);
-router.get('/logout', authController.logout);
+// Google OAuth: browser navigates to /google, Google redirects back to /google/callback
+router.get('/google', authController.googleLogin);
+router.get('/auth/google', authController.googleLogin); // legacy alias
+router.get('/google/callback', authController.googleCallback);
+
 router.post('/register', authController.register);
-router.get('/me', authController.protect, authController.getUserProfile); // added protect
+router.post('/login', authController.login);
+router.post('/logout', authController.logout);
+router.get('/me', protect, authController.getUserProfile);
 
 export default router;

@@ -1,45 +1,63 @@
-'use client';
-import { useEffect, useState } from "react";
-import Link from 'next/link';
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/src/hooks/useAuth.js";
+import { FullPageSpinner } from "@/src/components/RequireAuth";
 import {
+  AUTH_ERRORS,
   AuthCard,
+  Field,
+  FormError,
   GoogleButton,
   OrDivider,
-  Field,
   PrimaryButton,
-  FormError,
+  safeNext,
 } from "@/src/components/authShared";
 
-const GOOGLE_ERRORS = {
-  google_cancelled: "Google sign-in was cancelled.",
-  google_expired: "Google sign-in took too long. Please try again.",
-  google_unverified: "Your Google email isn't verified.",
-  google_failed: "Google sign-in failed. Try again.",
-};
-
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+function LoginForm() {
+  const router = useRouter();
+  const { user, loading: authLoading, login, loginWithGoogle } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [formError, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { login, loginWithGoogle } = useAuth();
 
-  // Show errors sent back from the Google callback (?error=google_failed)
+  // ?error= comes from the Google callback, ?next= from RequireAuth
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const code = params.get("error");
+  const urlError = code ? AUTH_ERRORS[code] || AUTH_ERRORS.google_failed : "";
+  const error = formError ?? urlError;
+
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("error");
-    if (code) setError(GOOGLE_ERRORS[code] || GOOGLE_ERRORS.google_failed);
+    // Coming back via the browser's back button from Google: reset the spinner
+    const onShow = (e) => e.persisted && setLoading(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
+
+  // Already signed in? Skip the form.
+  useEffect(() => {
+    if (!authLoading && user && !loading) {
+      router.replace(next || (user.role === "admin" ? "/admin" : "/account"));
+    }
+  }, [authLoading, user, loading, next, router]);
+
+  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!form.email.trim() || !form.password) {
+      setError("Please enter your email and password.");
+      return;
+    }
     setLoading(true);
     try {
-      await login({ email, password }); // AuthContext redirects on success
+      await login({ email: form.email.trim(), password: form.password }, next);
     } catch (err) {
-      setError(err.message || "Unable to sign in. Try again.");
-    } finally {
+      setError(err.message);
       setLoading(false);
     }
   };
@@ -47,18 +65,14 @@ export default function LoginPage() {
   const handleGoogle = () => {
     setError("");
     setLoading(true);
-    loginWithGoogle(); // leaves the page and goes to Google
+    loginWithGoogle();
   };
 
   return (
     <AuthCard
-      title="Welcome Back"
-      subtitle="Sign in to view your orders and account"
-      benefits={[
-        "Track your orders in real time",
-        "Manage your profile & addresses",
-        "Cancel eligible orders anytime",
-      ]}
+      title="Welcome back"
+      subtitle="Sign in to track orders and manage your account."
+      benefits={["Track your orders in real time", "Manage your profile & addresses", "Early access to new collections"]}
     >
       <GoogleButton onClick={handleGoogle} disabled={loading} />
       <OrDivider />
@@ -70,8 +84,9 @@ export default function LoginPage() {
           id="email"
           type="email"
           autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          value={form.email}
+          onChange={onChange}
           required
         />
         <Field
@@ -79,21 +94,31 @@ export default function LoginPage() {
           id="password"
           type="password"
           autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          value={form.password}
+          onChange={onChange}
           required
         />
-        <div className="pt-1">
-          <PrimaryButton loading={loading}>Sign In</PrimaryButton>
+        <div className="pt-2">
+          <PrimaryButton loading={loading}>Sign in</PrimaryButton>
         </div>
       </form>
 
-      <p className="mt-6 text-center text-[15px] text-neutral-500">
-        Don’t have an account?{" "}
-        <Link href="/signup" className="font-bold text-[#524811] hover:underline">
-          Create one
+      <p className="mt-7 text-center text-sm text-ink-500">
+        New to Dhaga?{" "}
+        <Link href="/signup" className="font-semibold text-brand-800 underline-offset-4 hover:underline">
+          Create an account
         </Link>
       </p>
     </AuthCard>
+  );
+}
+
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<FullPageSpinner />}>
+      <LoginForm />
+    </Suspense>
   );
 }

@@ -1,55 +1,39 @@
-// API Client Setup to centralize api
-// axios instance (baseURL, interceptors)
-//Configures Axios with a base URL and an interceptor to automatically attach the JWT token from localStorage to outgoing requests.
-
+// Central axios client. Auth is a httpOnly cookie set by the API, so we never
+// store or attach tokens in JS (that would expose them to XSS).
 import axios from 'axios';
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api').replace(/\/$/, '');
+
+// Fired when an authenticated request comes back 401, so AuthContext can clear stale state.
+export const AUTH_EVENT = 'auth:unauthorized';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  timeout: 15000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-api.interceptors.request.use(
-  (config) => {
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-// Fired when a request comes back 401 so AuthContext can clear stale login state.
-export const AUTH_EVENT = 'auth:unauthorized';
+const SILENT_401 = ['/user/login', '/user/register', '/user/me'];
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Backend's dev error middleware puts the message under `errMessage`, not `message`.
-    if (error.response?.data && !error.response.data.message && error.response.data.errMessage) {
-      error.response.data.message = error.response.data.errMessage;
-    }
-
     if (typeof window !== 'undefined' && error.response?.status === 401) {
       const url = error.config?.url || '';
-      const isAuthEndpoint = url.includes('/user/login') || url.includes('/user/register');
-      if (!isAuthEndpoint) {
-        localStorage.removeItem('token');
+      if (!SILENT_401.some((path) => url.includes(path))) {
         window.dispatchEvent(new Event(AUTH_EVENT));
       }
     }
-
     return Promise.reject(error);
   }
 );
 
+/** Human-readable message from an axios error. */
+export const getErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
+  if (error?.code === 'ERR_NETWORK') return 'Cannot reach the server. Please check that the API is running.';
+  if (error?.code === 'ECONNABORTED') return 'The server took too long to respond. Please try again.';
+  return error?.response?.data?.message || error?.message || fallback;
+};
 
 export default api;

@@ -38,7 +38,7 @@ const faqs = [
 
 export default function FAQPage() {
 	return (
-		<main className="min-h-screen bg-[#faf8f4] px-10 py-20 text-stone-900 sm:px-8 sm:py-24">
+		<main className="min-h-screen bg-[#faf8f4] px-5 py-16 text-stone-900 sm:px-8 sm:py-24">
 			<section className="mx-auto max-w-4xl">
 				<p className="mb-3 text-center text-md font-medium uppercase tracking-[0.2em] text-amber-800">
 					We’re here to help

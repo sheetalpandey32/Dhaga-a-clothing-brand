@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function About() {
   return (
-    <section className="bg-[#f8f3ec] px-6 py-36 md:px-12 md:py-40 lg:px-20">
+    <section className="bg-cream-100 px-6 py-16 md:px-12 md:py-28 lg:px-20">
       <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
         <div className="relative">
           <div className="relative h-105 w-full overflow-hidden rounded-2xl shadow-xl">

@@ -1,9 +1,14 @@
-import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import * as schema from '../drizzle/schema.js';
+import env from './env.js';
 
-const db = drizzle(process.env.DATABASE_URL,{
-    schema
+// One shared connection pool for the whole app.
+const db = drizzle({
+  connection: {
+    connectionString: env.databaseUrl,
+    max: Number(process.env.DB_POOL_MAX) || 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+  },
 });
 
 export default db;

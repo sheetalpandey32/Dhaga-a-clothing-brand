@@ -1,35 +1,49 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bodoni_Moda, DM_Sans, Geist_Mono, Playfair_Display } from "next/font/google";
 import Providers from "@/src/context/provide";
 import "./globals.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import Navbar from "@/src/components/Navbar";
+import Footer from "@/src/components/Footer";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const bodoni = Bodoni_Moda({
+  variable: "--font-bodoni",
   subsets: ["latin"],
+  weight: ["600"],
+  style: ["italic"],
+  display: "swap",
 });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata = {
-  title: "Dhaga",
-  description: "A nepali clothing brand",
+  title: {
+    default: "Dhaga — Made with care in Nepal",
+    template: "%s · Dhaga",
+  },
+  description: "Thoughtfully made clothing inspired by the colours, craft and stories of Nepal.",
+};
+
+export const viewport = {
+  themeColor: "#263d32",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${playfair.variable} ${bodoni.variable} ${geistMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-gray-50 text-gray-900">
+      <body className="flex min-h-full flex-col">
         <Providers>
           <Navbar />
-          
-          <main className="flex-1">{children}</main>
+          <div className="flex-1">{children}</div>
           <Footer />
         </Providers>
       </body>
