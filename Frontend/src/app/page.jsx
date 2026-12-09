@@ -20,7 +20,7 @@ const categories = [
 
 /* Reusable class groups */
 const serif = "font-serif";
-const eyebrow = "text-sm uppercase tracking-[.22em] text-[#d7b58b]";
+const eyebrow = "text-md uppercase italic tracking-[.22em] text-[#d7b58b]";
 const button =
 	"mt-5 inline-flex cursor-pointer items-center gap-6 border-0 bg-[#c67855] px-5 py-[15px] text-sm uppercase tracking-[.14em] text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#a85e42]";
 const filterBase =
@@ -51,7 +51,7 @@ export default function Home() {
 
 			<section className="relative mx-3 flex min-h-138 items-center overflow-hidden bg-[#48584a] text-white md:mx-5 md:min-h-153" id="home">
 				<div
-					className="absolute inset-0 bg-cover bg-[center_38%] animate-fade"
+					className="absolute inset-0 bg-cover bg-position-[center_38%] animate-fade"
 					style={{
 						backgroundImage:
 							"linear-gradient(90deg, rgba(20,33,27,.77) 0%, rgba(20,33,27,.48) 45%, rgba(20,33,27,.03) 100%), url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2000&q=90')",
@@ -62,7 +62,7 @@ export default function Home() {
 						<h1 className={`${serif} mt-4 text-[clamp(44px,7vw,82px)] font-medium leading-[1.05]`}>
 							Made with care.<br />Made for you.
 						</h1>
-						<p className="mt-5 max-w-lg text-sm leading-[1.8] text-[#eee8dc] md:text-base">
+						<p className="mt-5 max-w-lg text-md leading-[1.8] text-[#eee8dc] md:text-base">
 							Thoughtfully made pieces inspired by the colours, craft, and stories of Nepal.
 						</p>
 					<a className={button} href="#shop">Discover the collection <span>→</span></a>
@@ -76,7 +76,7 @@ export default function Home() {
 			<section className="px-5 pb-18 pt-24 text-center " id="shop">
 				<div className={eyebrow}>A little bit of home, wherever you go</div>
 				<h2 className={`${serif} mt-2 text-[clamp(32px,4vw,48px)] font-medium leading-[1.15]`}>Find your kind of Dhaga.</h2>
-				<p className="mx-auto mt-3.5 max-w-140 text-sm leading-[1.8] text-[#74756c]">
+				<p className="mx-auto mt-3.5 max-w-140 text-md leading-[1.8] text-[#74756c]">
 					From slow mornings to big celebrations, discover pieces thoughtfully made by the hands and stories of Nepal.
 				</p>
 			</section>
@@ -96,7 +96,7 @@ export default function Home() {
 						<div className="absolute bottom-7 left-7 right-5">
 							<small className="tracking-[.16em] text-[#e0c29e]">{item.number} / SHOP BY CATEGORY</small>
 							<h3 className={`${serif} mb-2 mt-3 text-[31px] font-medium`}>{item.name}</h3>
-							<p className="m-0 text-xs text-[#eee]">{item.subtitle}</p>
+							<p className="m-0 text-md text-[#eee]">{item.subtitle}</p>
 						</div>
 						<span className="absolute bottom-7 right-7 text-[22px]">↗</span>
 					</a>
@@ -132,7 +132,7 @@ export default function Home() {
 				</div>
 
 				{category !== "All" && (
-					<button className={`${filterBase} mb-5 border-[#263d32] bg-[#263d32] text-white`} onClick={() => setCategory("All")}>
+					<button className={`${filterBase} mb-5 border-brand-800 text-white`} onClick={() => setCategory("All")}>
 						Category: {category} ×
 					</button>
 				)}
@@ -150,7 +150,7 @@ export default function Home() {
 										unoptimized
 										className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
 									/>
-									<span className="absolute left-4 top-4 bg-[#f7f5ef] px-2.5 py-2 text-[9px] uppercase tracking-widest">
+									<span className="absolute left-4 top-4 bg-cream-100 px-2.5 py-2 text-[9px] uppercase tracking-widest">
 										{product.tag}
 									</span>
 								</div>
@@ -159,9 +159,9 @@ export default function Home() {
 										<h3 className="mb-1.5 mt-0 text-[13px] font-medium">{product.name}</h3>
 										<p className="m-0 text-[11px] text-[#85857c]">{product.gender} · {product.category}</p>
 									</div>
-									<div className="whitespace-nowrap text-xs">
+									<div className="whitespace-nowrap text-md">
 										Rs. {product.price.toLocaleString()}
-										{product.oldPrice && <span className="ml-2 text-[#98978e] line-through">{product.oldPrice.toLocaleString()}</span>}
+										{product.oldPrice && <span className="ml-2 text-ink-400 line-through">{product.oldPrice.toLocaleString()}</span>}
 									</div>
 								</div>
 							</article>

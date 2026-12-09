@@ -15,7 +15,11 @@ const NAV_LINKS = [
 
 export function Logo({ className = "" }) {
   return (
-    <Link href="/" aria-label="Dhaga home" className={`font-logo text-[26px] italic leading-none text-brand-800 ${className}`}>
+    <Link
+      href="/"
+      aria-label="Dhaga home"
+      className={`font-logo text-[32px] gap-40 italic leading-none text-brand-800 ${className}`}
+    >
       Dhaga<span className="text-clay-500">.</span>
     </Link>
   );
@@ -144,7 +148,15 @@ export default function Navbar() {
           : "border-transparent bg-cream-100"
       }`}
     >
-      <nav aria-label="Main navigation" className="container-page flex h-16 items-center justify-between gap-6 md:h-20">
+      {/*
+        Mobile: simple flex row (hamburger + logo on the left, actions on the right).
+        Desktop (md+): 3-column grid [1fr auto 1fr] so the links sit in the true center
+        and the logo→links gap always equals the links→actions gap.
+      */}
+      <nav
+        aria-label="Main navigation"
+        className="container-page flex h-16 items-center justify-between gap-6 md:grid md:h-20 md:grid-cols-[1fr_auto_1fr] md:gap-16"
+      >
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -163,7 +175,7 @@ export default function Navbar() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className={`link-underline text-[15px] font-medium tracking-wide transition-colors hover:text-brand-800 ${
+                className={`link-underline text-lg font-medium tracking-wide transition-colors hover:text-brand-800 ${
                   pathname === link.href ? "text-brand-800 after:w-full" : "text-ink-700"
                 }`}
               >
@@ -173,17 +185,20 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="flex min-w-10 items-center justify-end gap-3">
+        <div className="flex min-w-10 items-center justify-end gap-5">
           {loading ? (
             <span className="h-10 w-24 animate-pulse rounded-full bg-cream-200" aria-hidden="true" />
           ) : user ? (
             <UserMenu />
           ) : (
             <>
-              <Link href="/login" className="hidden text-sm font-medium text-ink-700 transition hover:text-brand-800 sm:inline">
+              <Link
+                href="/login"
+                className="hidden text-base font-medium text-ink-700 transition hover:text-brand-800 sm:inline"
+              >
                 Sign in
               </Link>
-              <Link href="/signup" className="btn-primary hidden px-5 py-2.5 sm:inline-flex">
+              <Link href="/signup" className="btn-primary hidden px-6 py-4 sm:inline-flex">
                 Join Dhaga
               </Link>
               <Link
