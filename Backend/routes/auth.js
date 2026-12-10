@@ -14,4 +14,7 @@ router.post('/login', authController.login);
 router.post('/logout', authController.logout);
 router.get('/me', protect, authController.getUserProfile);
 
+router.post("/admin/login", authController.adminLogin);
+router.post("/admin/logout", authController.adminLogout);
+
 export default router;
