@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FiLogOut, FiMenu, FiX } from "react-icons/fi";
-import Sidebar from "@/src/components/Sidebar";
+import Sidebar from "@/src/components/admin/Sidebar";
 import RequireAuth from "@/src/components/RequireAuth";
 import { useAuth } from "@/src/hooks/useAuth.js";
 

@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiGrid, FiLogOut, FiMenu, FiUser, FiX } from "react-icons/fi";
+import { FiChevronDown, FiGrid, FiLogOut, FiMenu, FiSearch, FiShoppingCart, FiUser, FiX } from "react-icons/fi";
 import { useAuth } from "@/src/hooks/useAuth.js";
 
 const NAV_LINKS = [
   { label: "Shop", href: "/#collection" },
   { label: "Collections", href: "/#categories" },
   { label: "Our Story", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  
 ];
 
 export function Logo({ className = "" }) {
@@ -186,6 +186,20 @@ export default function Navbar() {
         </ul>
 
         <div className="flex min-w-10 items-center justify-end gap-5">
+          <Link
+            href="/search"
+            aria-label="Search"
+            className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-brand-800"
+          >
+            <FiSearch size={22} />
+          </Link>
+          <Link
+            href="/cart"
+            aria-label="Cart"
+            className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-brand-800"
+          >
+            <FiShoppingCart size={22} />
+          </Link>
           {loading ? (
             <span className="h-10 w-24 animate-pulse rounded-full bg-cream-200" aria-hidden="true" />
           ) : user ? (

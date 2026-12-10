@@ -27,7 +27,7 @@ const contactDetails = [
 	},
 	{
 		title: 'Hours',
-		value: 'Mon–Fri, 9:00 AM–6:00 PM',
+		value: 'Everyday, 10 AM – 7 PM',
 		icon: <TbClockHour10 size={27} />,
 	},
 ];
