@@ -1,0 +1,54 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ada2d0f4-4318-4ab0-a1a3-2bdfde38e062",
+  "prevIds": [
+    "a87e928b-68c8-4405-9cde-bffbd41ed12a"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "product_status"
+      ],
+      "writes": [
+        "s|enum|public.product_status",
+        "n|enum|public.product_status",
+        "e|enum|public.product_status",
+        "n|type|public.product_status",
+        "s|colprop|public.products.status.type",
+        "s|colprop|public.products.status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.status"
+      ],
+      "sqlHash": "f3a343fbb22b292f"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"product_status\"]",
+      "set": {
+        "values": [
+          "inStock",
+          "outofstock",
+          "shipslater"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"status\"]",
+      "set": {
+        "default": "'shipslater'"
+      }
+    }
+  ]
+}

@@ -18,9 +18,9 @@ export const userRoleEnum = pgEnum("user_role", [
 ]);
 
 export const productStatusEnum = pgEnum("product_status", [
-  "draft",
-  "active",
-  "archived",
+  "inStock",
+  "outofstock",
+  "shipslater",
 ]);
 
 export const providerEnum = pgEnum("provider", [
@@ -124,7 +124,7 @@ export const products = pgTable("products", {
 
   status: productStatusEnum("status")
     .notNull()
-    .default("draft"),
+    .default("shipslater"),
 
   createdAt: timestamp("created_at")
     .defaultNow()

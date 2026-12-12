@@ -50,7 +50,7 @@ export default function ProductsPage() {
 
     try {
       await axios.delete(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/product/${id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/product/${id}`,
         { withCredentials: true }
       );
 
