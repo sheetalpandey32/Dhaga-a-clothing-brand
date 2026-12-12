@@ -74,7 +74,7 @@ export default function ProductsPage() {
         </h1>
 
         <Link
-          href="/admin/products/add"
+          href="/admin/product/add"
           className="bg-black text-white px-5 py-3 rounded-lg"
         >
           Add Product
@@ -122,7 +122,7 @@ export default function ProductsPage() {
 
                 <td className="p-3 space-x-3">
                   <Link
-                    href={`/admin/products/edit/${product.id}`}
+                    href={`/admin/product/edit/${product.id}`}
                     className="text-blue-600"
                   >
                     Edit
