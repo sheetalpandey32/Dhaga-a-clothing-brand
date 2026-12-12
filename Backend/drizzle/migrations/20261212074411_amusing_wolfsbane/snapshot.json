@@ -1,0 +1,116 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9d0b2780-011a-48ae-862b-2fc67d32c9d5",
+  "prevIds": [
+    "a24a3fec-8fd7-4c3f-bdfe-90f599b23cdf"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "user_role"
+      ],
+      "writes": [
+        "s|enum|public.user_role",
+        "n|enum|public.user_role",
+        "e|enum|public.user_role",
+        "n|type|public.user_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "role"
+      ],
+      "writes": [
+        "s|col|public.users.role",
+        "n|col|public.users.role",
+        "s|col|public.users.user_role",
+        "n|col|public.users.user_role"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "user_role"
+      ],
+      "writes": [
+        "s|colprop|public.users.user_role.type",
+        "s|colprop|public.users.user_role.default"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.user_role",
+        "n|enum|public.user_role"
+      ],
+      "sqlHash": "bb571844190c5460"
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "role"
+      ],
+      "writes": [
+        "s|enum|public.role",
+        "n|enum|public.role",
+        "e|enum|public.role",
+        "n|type|public.role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"users\",\"role\"]",
+      "set": {
+        "name": "user_role"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_role",
+        "values": [
+          "user",
+          "admin"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"role\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"user_role\"]",
+      "set": {
+        "type": "user_role"
+      }
+    }
+  ]
+}

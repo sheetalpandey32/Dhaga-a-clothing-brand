@@ -1,0 +1,58 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import axios from "axios";
+import Image from "next/image";
+
+export default function Products() {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/products?status=active`
+        );
+
+        setProducts(response.data.products);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  return (
+    <div className="max-w-7xl mx-auto p-6">
+
+      <h1 className="text-3xl font-bold mb-8">
+        Our Collection
+      </h1>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+
+        {products.map((product) => (
+          <div key={product.id}>
+
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              className="w-full h-72 object-cover rounded-lg"
+            />
+
+            <h2 className="font-semibold mt-3">
+              {product.name}
+            </h2>
+
+            <p className="text-gray-600">
+              Rs. {product.price}
+            </p>
+
+          </div>
+        ))}
+
+      </div>
+    </div>
+  );
+}

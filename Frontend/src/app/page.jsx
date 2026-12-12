@@ -16,15 +16,22 @@ const categories = [
 	{ name: "Everyday", subtitle: "Good things, made for every day", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85", number: "01" },
 	{ name: "Celebration", subtitle: "A little colour. A lot of feeling.", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85", number: "02" },
 	{ name: "Outerwear", subtitle: "Layers for the long way home", image: "https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=1000&q=85", number: "03" },
+
 ];
 
 /* Reusable class groups */
 const serif = "font-serif";
-const eyebrow = "text-md uppercase italic tracking-[.22em] text-[#d7b58b]";
+const eyebrow = "text-md uppercase italic tracking-[.22em] text-[#C0562F]";
 const button =
 	"mt-5 inline-flex cursor-pointer items-center gap-6 border-0 bg-[#c67855] px-5 py-[15px] text-sm uppercase tracking-[.14em] text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#a85e42]";
 const filterBase =
-	"cursor-pointer rounded-none border border-[#d8d6cd] bg-transparent px-2 py-[9px] text-[10px] text-[#4a4b43] min-[420px]:px-[13px] min-[420px]:py-2.5 min-[420px]:text-[11px]";
+  "w-full cursor-pointer rounded-lg border-2 border-[#2a1a12] bg-white px-4 py-2 text-md font-semibold text-[#2a1a12] " +
+  " transition-all duration-150 " +
+  "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#fbe9df]  " +
+  "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0562F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f2ea]";
+
+
 
 export default function Home() {
 	const [gender, setGender] = useState("All");
@@ -76,7 +83,7 @@ export default function Home() {
 			<section className="px-5 pb-18 pt-24 text-center " id="shop">
 				<div className={eyebrow}>A little bit of home, wherever you go</div>
 				<h2 className={`${serif} mt-2 text-[clamp(32px,4vw,48px)] font-medium leading-[1.15]`}>Find your kind of Dhaga.</h2>
-				<p className="mx-auto mt-3.5 max-w-140 text-md leading-[1.8] text-[#74756c]">
+				<p className="mx-auto mt-3.5 max-w-140 text-md leading-[1.8] text-ink-500">
 					From slow mornings to big celebrations, discover pieces thoughtfully made by the hands and stories of Nepal.
 				</p>
 			</section>
@@ -94,7 +101,7 @@ export default function Home() {
 							style={{ backgroundImage: `linear-gradient(0deg, rgba(20,25,20,.68), transparent 65%), url('${item.image}')` }}
 						/>
 						<div className="absolute bottom-7 left-7 right-5">
-							<small className="tracking-[.16em] text-[#e0c29e]">{item.number} / SHOP BY CATEGORY</small>
+							<small className="tracking-[.16em] text-gold-300">{item.number} / SHOP BY CATEGORY</small>
 							<h3 className={`${serif} mb-2 mt-3 text-[31px] font-medium`}>{item.name}</h3>
 							<p className="m-0 text-md text-[#eee]">{item.subtitle}</p>
 						</div>
@@ -109,27 +116,48 @@ export default function Home() {
 						<div className={eyebrow}>Made for your everyday</div>
 						<h2 className={`${serif} mt-2 text-[clamp(32px,4vw,48px)] font-medium leading-[1.15]`}>Pieces to keep close.</h2>
 					</div>
-					<div className="flex flex-wrap items-center gap-1.5 min-[420px]:gap-2" aria-label="Filter products">
-						{["All", "Women", "Men"].map((item) => (
-							<button
-								key={item}
-								className={`${filterBase} ${gender === item ? "border-[#263d32] bg-[#263d32] text-white" : ""}`}
-								onClick={() => setGender(item)}
-							>
-								{item}
-							</button>
-						))}
-						<select className={`${filterBase} outline-none`} aria-label="Filter by size" value={size} onChange={(event) => setSize(event.target.value)}>
-							<option>All sizes</option>
-							{["S", "M", "L", "XL"].map((item) => <option key={item}>{item}</option>)}
-						</select>
-						<select className={`${filterBase} outline-none`} aria-label="Sort by price" value={sort} onChange={(event) => setSort(event.target.value)}>
-							<option value="featured">Featured</option>
-							<option value="low">Price: low to high</option>
-							<option value="high">Price: high to low</option>
-						</select>
-					</div>
-				</div>
+	<div
+  className="grid w-full grid-cols-2 gap-3 rounded-xl border-2 border-[#2a1a12] bg-[#f5f2ea] p-3 shadow-[6px_6px_0_0_#C0562F] sm:w-auto sm:grid-flow-col sm:auto-cols-max sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
+  aria-label="Filter products"
+>
+  {["All", "Women", "Men"].map((item) => (
+    <button
+      key={item}
+      className={`${filterBase} ${gender === item ? "bg-brand-900 text-gold-900  -translate-x-0.5 -translate-y-0.5" : ""}`}
+      onClick={() => setGender(item)}
+    >
+      {item}
+    </button>
+  ))}
+
+  <div className="relative">
+    <select
+      className={`${filterBase} appearance-none pr-9`}
+      aria-label="Filter by size"
+      value={size}
+      onChange={(event) => setSize(event.target.value)}
+    >
+      <option>All sizes</option>
+      {["S", "M", "L", "XL"].map((item) => <option key={item}>{item}</option>)}
+    </select>
+    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#C0562F]">▼</span>
+  </div>
+
+  <div className="relative">
+    <select
+      className={`${filterBase} appearance-none pr-9`}
+      aria-label="Sort by price"
+      value={sort}
+      onChange={(event) => setSort(event.target.value)}
+    >
+      <option value="featured">Featured</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+    </select>
+    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#C0562F]">▼</span>
+          </div>
+        </div>
+</div>
 
 				{category !== "All" && (
 					<button className={`${filterBase} mb-5 border-brand-800 text-white`} onClick={() => setCategory("All")}>
@@ -190,7 +218,7 @@ export default function Home() {
 						Give considered pieces a second look. Shop the Pahilo sale: limited favourites, made to be worn for a long time.
 					</p>
 					<a
-						className={`${button} bg-[#263d32] hover:bg-[#1c2d25]`}
+						className={`${button} bg-brand-800 hover:bg-[#1c2d25]`}
 						href="#collection"
 						onClick={() => { setGender("All"); setCategory("All"); }}
 					>

@@ -1,5 +1,6 @@
 import validator from 'validator';
 import { User } from '../models/user.js';
+import db from '../config/db.js';
 import ErrorHandler from '../utils/errorHandler.js';
 import { clearAuthCookie, setAuthCookie } from '../utils/token.js';
 import { createAuthRequest, exchangeCodeForTokens, getUserInfo } from '../utils/google.js';
@@ -70,101 +71,34 @@ export const logout = (_req, res) => {
 
 export const getUserProfile = async (req, res) => {
   const providers = await User.getProviders(req.user.id);
-   const [admin] = await db.select().from(admin).where(eq(admin.id, req.adminId));
-    if (!admin) {
-      res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: undefined });
-      return res.status(401).json({ error: "Account no longer exists." });
-    } 
-    else if (admin.role !== "admin") {
-     return res.status(200).json({
-     success: true,
-     user: { ...req.user, providers, provider: providers.includes('google') ? 'google' : 'email' },
+  return res.status(200).json({
+    success: true,
+    user: {
+      ...req.user,
+      providers,
+      provider: providers.includes('google') ? 'google' : 'email',
+    },
   });
-}
 };
 
-//Admin login and logout
-
-  export const adminLogin = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        message: "Email and password are required",
-      });
-    }
-
-    const [user] = await db
-      .select()
-      .from(user)
-      .where(eq(user.email, email.toLowerCase().trim()))
-      .limit(1);
-
-    if (!user) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    if (user.role !== "admin") {
-      return res.status(403).json({
-        message: "Access denied. Admin only.",
-      });
-    }
-
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      user.passwordHash
-    );
-
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        id: user.id,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "1d",
-      }
-    );
-
-    res.cookie("adminToken", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 24 * 60 * 60 * 1000,
-      path: "/api/admin",
-    });
-
-    return res.status(200).json({
-      message: "Admin login successful",
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+export const adminLogin = async (req, res, next) => {
+  const { email, password } = req.body ?? {};
+  if (!isString(email) || !isString(password) || !email || !password) {
+    return next(new ErrorHandler('Email and password are required', 400));
   }
+
+  const user = await User.verifyLogin(email, password);
+  if (!user) return next(new ErrorHandler('Invalid email or password', 401));
+  if (user.role !== 'admin') return next(new ErrorHandler('Access denied. Admin only.', 403));
+
+  setAuthCookie(res, user);
+  return res.status(200).json({ success: true, user });
 };
-export async function adminLogout() {
-  destroySession();
-  redirect("/admin/login");
-}
+
+export const adminLogout = (_req, res) => {
+  clearAuthCookie(res);
+  return res.status(200).json({ success: true, message: 'Logged out successfully' });
+};
 
 // ---------- Google OAuth (redirect flow with state + PKCE) ----------
 export const googleLogin = (_req, res) => {

@@ -1,67 +1,237 @@
-// created a table
-import { pgTable, serial, varchar, pgEnum, timestamp, integer, text, numeric } from "drizzle-orm/pg-core";
 
-export const userRoleEnum = pgEnum("role",[
+import {
+  pgTable,
+  serial,
+  varchar,
+  pgEnum,
+  timestamp,
+  integer,
+  text,
+  numeric,
+  boolean,
+  primaryKey,
+} from "drizzle-orm/pg-core";
+
+export const userRoleEnum = pgEnum("user_role", [
   "user",
   "admin",
 ]);
-export const providerEnum = pgEnum("provider", ["google"]);
+
+export const productStatusEnum = pgEnum("product_status", [
+  "draft",
+  "active",
+  "archived",
+]);
+
+export const providerEnum = pgEnum("provider", [
+  "google",
+]);
+
+// USERS TABLE
+
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
 
-  name: varchar("name", {
-    length: 100,
-  }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
 
-  email: varchar("email", {
-    length: 255,
-  }).notNull().unique(),
+  email: varchar("email", { length: 255 })
+    .notNull()
+    .unique(),
 
-  passwordHash: varchar("password_hash", {
-    length: 255,
-  }).notNull(),
+  passwordHash: varchar("password_hash", { length: 255 })
+    .notNull(),
 
-  role: userRoleEnum("role")
-  .notNull()
-  .default("user"),
+  role: userRoleEnum("user_role")
+    .notNull()
+    .default("user"),
 
   createdAt: timestamp("created_at")
     .defaultNow()
     .notNull(),
 });
 
-// OAuth accounts linked to users
+// OAUTH ACCOUNTS TABLE
+
 export const oauthAccounts = pgTable("oauth_accounts", {
   id: serial("id").primaryKey(),
+
   userId: integer("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
+
   type: varchar("type", { length: 255 }).notNull(),
-  provider: providerEnum("provider").notNull(), //add the provider based on your requirements like google, facebook, github etc.
-  providerAccountId: varchar("provider_account_id", { length: 255 }).notNull().unique(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  provider: providerEnum("provider").notNull(),
+
+  providerAccountId: varchar("provider_account_id", {
+    length: 255,
+  }).notNull().unique(),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
 });
 
+// CATEGORIES TABLE
 
-export const categories = pgTable('categories', {
-  id: serial('id').primaryKey(),
-  name: varchar('name', { length: 255 }).notNull().unique(),
-  description: text('description'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+
+  name: varchar("name", { length: 255 })
+    .notNull()
+    .unique(),
+
+  description: text("description"),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
 });
 
-export const products = pgTable('products', {
-  id: serial('id').primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(),
-  description: text('description'),
-  price: numeric('price', { precision: 10, scale: 2 }).notNull(),
-  stock: integer('stock').notNull().default(0),
-  imageUrl: text('image_url'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+// PRODUCTS TABLE
+
+export const products = pgTable("products", {
+  id: serial("id").primaryKey(),
+
+  name: varchar("name", { length: 255 }).notNull(),
+
+  slug: varchar("slug", { length: 255 })
+    .notNull()
+    .unique(),
+
+  description: text("description"),
+
+  price: numeric("price", {
+    precision: 10,
+    scale: 2,
+  }).notNull(),
+
+  stock: integer("stock")
+    .notNull()
+    .default(0),
+
+  imageUrl: text("image_url"),
+
+  categoryId: integer("category_id")
+    .notNull()
+    .references(() => categories.id, {
+      onDelete: "restrict",
+    }),
+
+  status: productStatusEnum("status")
+    .notNull()
+    .default("draft"),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
 });
 
+// PRODUCT IMAGES TABLE
 
+export const productImages = pgTable("product_images", {
+  id: serial("id").primaryKey(),
 
+  productId: integer("product_id")
+    .notNull()
+    .references(() => products.id, {
+      onDelete: "cascade",
+    }),
 
+  imageUrl: text("image_url").notNull(),
+
+  isPrimary: boolean("is_primary")
+    .notNull()
+    .default(false),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+});
+
+// PRODUCT VARIANTS TABLE
+
+export const productVariants = pgTable("product_variants", {
+  id: serial("id").primaryKey(),
+
+  productId: integer("product_id")
+    .notNull()
+    .references(() => products.id, {
+      onDelete: "cascade",
+    }),
+
+  size: varchar("size", { length: 30 }),
+
+  color: varchar("color", { length: 50 }),
+
+  stock: integer("stock")
+    .notNull()
+    .default(0),
+
+  sku: varchar("sku", { length: 100 })
+    .unique(),
+});
+
+// COLLECTIONS TABLE
+
+export const collections = pgTable("collections", {
+  id: serial("id").primaryKey(),
+
+  name: varchar("name", { length: 150 })
+    .notNull(),
+
+  slug: varchar("slug", { length: 180 })
+    .notNull()
+    .unique(),
+
+  description: text("description"),
+
+  imageUrl: text("image_url"),
+
+  isActive: boolean("is_active")
+    .notNull()
+    .default(true),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull(),
+});
+
+// PRODUCT COLLECTIONS (JUNCTION TABLE)
+
+export const productCollections = pgTable(
+  "product_collections",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, {
+        onDelete: "cascade",
+      }),
+
+    collectionId: integer("collection_id")
+      .notNull()
+      .references(() => collections.id, {
+        onDelete: "cascade",
+      }),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.productId,
+        table.collectionId,
+      ],
+    }),
+  ]
+);

@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import { db } from "@/db";
-import { users } from "@/db/schema";
+import db from "../config/db.js";
+import { users } from "@/drizzle/schema.js";
 
 export async function POST(request) {
   try {
@@ -20,7 +20,6 @@ export async function POST(request) {
       );
     }
 
-    // 3. Find admin by email
     const normalizedEmail = email.toLowerCase().trim();
 
     const [admin] = await db
@@ -28,8 +27,6 @@ export async function POST(request) {
       .from(users)
       .where(eq(users.email, normalizedEmail))
       .limit(1);
-
-    // 4. Check admin account and role
     if (!admin || admin.role !== "admin") {
       return NextResponse.json(
         { message: "Invalid email or password." },
@@ -37,7 +34,6 @@ export async function POST(request) {
       );
     }
 
-    // 5. Compare entered password with hashed password
     const isPasswordValid = await bcrypt.compare(
       password,
       admin.passwordHash
@@ -50,7 +46,6 @@ export async function POST(request) {
       );
     }
 
-    // 6. Generate JWT token
     const token = jwt.sign(
       {
         id: admin.id,
@@ -62,7 +57,6 @@ export async function POST(request) {
       }
     );
 
-    // 7. Create HTTP-only cookie
     const response = NextResponse.json(
       { message: "Login successful!" },
       { status: 200 }
