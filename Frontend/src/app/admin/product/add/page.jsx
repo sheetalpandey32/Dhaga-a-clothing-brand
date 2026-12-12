@@ -44,7 +44,7 @@ export default function AddProduct() {
       }
 
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/product`,
         data,
         {
           withCredentials: true,
