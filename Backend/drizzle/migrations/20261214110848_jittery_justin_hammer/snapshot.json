@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a207e963-f796-4f0d-8471-930cf7adaa28",
+  "prevIds": [
+    "9cd58487-9513-41c6-ab22-467432b47378"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.products.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.status",
+        "n|enum|public.product_status"
+      ],
+      "sqlHash": "309044fc256cf8ee"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"products\",\"status\"]",
+      "set": {
+        "default": "'ships_later'"
+      }
+    }
+  ]
+}

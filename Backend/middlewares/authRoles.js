@@ -44,5 +44,6 @@ export const restrictTo =
     if (!roles.includes(req.user.role)) {
       return next(new ErrorHandler('You do not have permission to access this resource', 403));
     }
+    console.log(`req.body: ${JSON.stringify(req.body)}`);
     next();
   };

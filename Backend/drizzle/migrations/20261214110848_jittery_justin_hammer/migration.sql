@@ -1,0 +1,1 @@
+ALTER TABLE "products" ALTER COLUMN "status" SET DEFAULT 'ships_later'::"product_status";

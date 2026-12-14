@@ -12,7 +12,7 @@ export const Product = {
     return product ?? null;
   },
 
-  async addProduct(productData) {
+  async createProduct(productData) {
     const [product] = await db.insert(products).values(productData).returning();
     return product ?? null;
   },

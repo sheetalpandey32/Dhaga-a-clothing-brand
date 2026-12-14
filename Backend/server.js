@@ -3,14 +3,13 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.js';
-import multer from "multer";
 import productRoutes from './routes/product.js';
 import categoryRoutes from './routes/category.js';
 import { arcjetMiddleware } from './lib/arcjet.js';
 import { errorHandler, notFound } from './middlewares/errorMiddleware.js';
 
 const app = express();
-const upload = multer({ dest: 'uploads/' });
+
 
 app.disable('x-powered-by');
 if (env.isProd) app.set('trust proxy', 1); // correct client IPs / secure cookies behind a proxy
@@ -35,6 +34,13 @@ app.use(arcjetMiddleware);
 app.use('/api/user', authRoutes);
 app.use('/api/category', categoryRoutes);
 app.use('/api/product', productRoutes);
+
+
+app.use((err, req, res, next) => {
+  console.error('ERROR:', err);
+  res.status(err.statusCode || 500).json({ message: err.message });
+});
+app.use('/upload', express.static('upload'));
 
 app.use(notFound);
 app.use(errorHandler);

@@ -5,7 +5,8 @@ import { products } from '../drizzle/schema.js';
 
 export const createProduct = async (req, res) => {
   try {
-    const {
+    console.log("Create product request body:", req.body);
+    const { 
       name,
       slug,
       description,
@@ -49,8 +50,8 @@ export const createProduct = async (req, res) => {
         price: parsedPrice.toFixed(2),
         stock: parsedStock,
         categoryId: parsedCategoryId,
-        imageUrl,
-        status: status ?? "draft",
+        imageUrl: req.file ? `/upload/${req.file.filename}` : null,
+        status: status ?? "ships_later",
       })
       .returning();
 

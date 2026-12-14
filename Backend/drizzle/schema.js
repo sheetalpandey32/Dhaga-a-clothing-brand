@@ -1,16 +1,5 @@
 
-import {
-  pgTable,
-  serial,
-  varchar,
-  pgEnum,
-  timestamp,
-  integer,
-  text,
-  numeric,
-  boolean,
-  primaryKey,
-} from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, pgEnum, timestamp, integer, text, numeric, boolean, primaryKey, } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
   "user",
@@ -18,9 +7,9 @@ export const userRoleEnum = pgEnum("user_role", [
 ]);
 
 export const productStatusEnum = pgEnum("product_status", [
-  "inStock",
+  "instock",
   "outofstock",
-  "shipslater",
+  "ships_later",
 ]);
 
 export const providerEnum = pgEnum("provider", [
@@ -34,20 +23,13 @@ export const users = pgTable("users", {
 
   name: varchar("name", { length: 100 }).notNull(),
 
-  email: varchar("email", { length: 255 })
-    .notNull()
-    .unique(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
 
-  passwordHash: varchar("password_hash", { length: 255 })
-    .notNull(),
+  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
 
-  role: userRoleEnum("user_role")
-    .notNull()
-    .default("user"),
+  role: userRoleEnum("user_role").notNull().default("user"),
 
-  createdAt: timestamp("created_at")
-    .defaultNow()
-    .notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // OAUTH ACCOUNTS TABLE
@@ -124,7 +106,7 @@ export const products = pgTable("products", {
 
   status: productStatusEnum("status")
     .notNull()
-    .default("shipslater"),
+    .default("ships_later"),
 
   createdAt: timestamp("created_at")
     .defaultNow()
