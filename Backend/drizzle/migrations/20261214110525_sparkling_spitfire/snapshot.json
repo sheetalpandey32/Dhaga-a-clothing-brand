@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9cd58487-9513-41c6-ab22-467432b47378",
+  "prevIds": [
+    "ada2d0f4-4318-4ab0-a1a3-2bdfde38e062"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "product_status"
+      ],
+      "writes": [
+        "s|enum|public.product_status",
+        "n|enum|public.product_status",
+        "e|enum|public.product_status",
+        "n|type|public.product_status",
+        "s|colprop|public.products.status.type",
+        "s|colprop|public.products.status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.status"
+      ],
+      "sqlHash": "5fb6385d6a03c513"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"product_status\"]",
+      "set": {
+        "values": [
+          "inStock",
+          "outofstock",
+          "ships_later"
+        ]
+      }
+    }
+  ]
+}
