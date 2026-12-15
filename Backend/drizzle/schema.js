@@ -107,9 +107,9 @@ export const products = pgTable("products", {
 
   imageUrl: text("image_url"),
 
-  categoryId: integer("category_id")
+  categoryName: varchar("category_name", { length: 255 })
     .notNull()
-    .references(() => categories.id, {
+    .references(() => categories.name, {
       onDelete: "restrict",
     }),
 
