@@ -1,5 +1,5 @@
 
-import { pgTable, serial, varchar, pgEnum, timestamp, integer, text, numeric, boolean, primaryKey, } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, pgEnum, timestamp, integer, text, numeric, boolean, primaryKey,uniqueIndex } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
   "user",
@@ -10,6 +10,12 @@ export const productStatusEnum = pgEnum("product_status", [
   "instock",
   "outofstock",
   "ships_later",
+]);
+
+export const genderEnum = pgEnum("gender", [
+  "men",
+  "women",
+  "unisex",
 ]);
 
 export const providerEnum = pgEnum("provider", [
@@ -86,6 +92,9 @@ export const products = pgTable("products", {
     .unique(),
 
   description: text("description"),
+  gender: genderEnum("gender")
+  .notNull()
+  .default("unisex"),
 
   price: numeric("price", {
     precision: 10,
@@ -134,33 +143,49 @@ export const productImages = pgTable("product_images", {
     .notNull()
     .default(false),
 
-  createdAt: timestamp("created_at")
-    .defaultNow()
-    .notNull(),
 });
 
 // PRODUCT VARIANTS TABLE
 
-export const productVariants = pgTable("product_variants", {
-  id: serial("id").primaryKey(),
+export const productVariants = pgTable(
+  "product_variants",
+  {
+    id: serial("id").primaryKey(),
 
-  productId: integer("product_id")
-    .notNull()
-    .references(() => products.id, {
-      onDelete: "cascade",
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, {
+        onDelete: "cascade",
+      }),
+
+    size: varchar("size", { length: 30 })
+      .notNull()
+      .default("One Size"),
+
+    color: varchar("color", { length: 50 })
+      .notNull()
+      .default("Default"),
+
+    sku: varchar("sku", { length: 100 })
+      .notNull()
+      .unique(),
+
+    stock: integer("stock")
+      .notNull()
+      .default(0),
+
+    // Optional price override.
+    // Null means use the main product price.
+    price: numeric("price", {
+      precision: 10,
+      scale: 2,
     }),
-
-  size: varchar("size", { length: 30 }),
-
-  color: varchar("color", { length: 50 }),
-
-  stock: integer("stock")
-    .notNull()
-    .default(0),
-
-  sku: varchar("sku", { length: 100 })
-    .unique(),
-});
+  },
+  (table) => [
+    uniqueIndex("product_size_color_unique")
+      .on(table.productId, table.size, table.color),
+  ]
+);
 
 // COLLECTIONS TABLE
 
