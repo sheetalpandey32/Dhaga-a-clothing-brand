@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import Image from "next/image";
 
 const products = [
@@ -34,21 +35,36 @@ const filterBase =
 
 
 export default function Home() {
-	const [gender, setGender] = useState("All");
-	const [category, setCategory] = useState("All");
-	const [size, setSize] = useState("All sizes");
-	const [sort, setSort] = useState("featured");
+  const [products, setProducts] = useState([]);
+  const [gender, setGender] = useState("All");
+  const [category, setCategory] = useState("All");
+  const [size, setSize] = useState("All sizes");
+  const [sort, setSort] = useState("featured");
 
-	const visibleProducts = useMemo(() => {
-		const filtered = products.filter((product) =>
-			(gender === "All" || product.gender === gender) &&
-			(category === "All" || product.category === category) &&
-			(size === "All sizes" || product.sizes.includes(size))
-		);
-		if (sort === "low") filtered.sort((a, b) => a.price - b.price);
-		if (sort === "high") filtered.sort((a, b) => b.price - a.price);
-		return filtered;
-	}, [gender, category, size, sort]);
+	 useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
+        );
+        setProducts(res.data.products);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  const visibleProducts = useMemo(() => {
+    const filtered = products.filter((product) =>
+      (gender === "All" || product.gender === gender) &&
+      (category === "All" || product.category === category) &&
+      (size === "All sizes" || product.sizes?.includes(size))
+    );
+    if (sort === "low") filtered.sort((a, b) => a.price - b.price);
+    if (sort === "high") filtered.sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [products, gender, category, size, sort]);
 
 	return (
 		<main className="bg-cream-100 text-ink-900">
@@ -171,7 +187,7 @@ export default function Home() {
 							<article className="group" key={product.id}>
 								<div className="relative h-58 overflow-hidden bg-[#e8e4da] min-[420px]:h-73 md:h-95">
 									<Image
-										src={product.image}
+										src={product.imageUrl}
 										alt={product.name}
 										fill
 										sizes="(max-width: 760px) 50vw, 33vw"

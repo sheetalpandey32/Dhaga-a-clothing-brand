@@ -7,7 +7,7 @@ import { FiBox, FiExternalLink, FiGrid, FiLayers, FiShoppingBag, FiUsers } from 
 const ITEMS = [
   { label: "Dashboard", href: "/admin", icon: FiGrid },
   { label: "Products", href: "/admin/product", icon: FiBox },
-  { label: "Categories", href: "/admin/category", icon: FiLayers, soon: true },
+  { label: "Categories", href: "/admin/category", icon: FiLayers, },
   { label: "Orders", href: "/admin/orders", icon: FiShoppingBag, soon: true },
   { label: "Users", href: "/admin/users", icon: FiUsers, soon: true },
 ];

@@ -13,7 +13,7 @@ export default function AddProduct() {
     price: "",
     stock: 0,
     categoryId: "",
-    status: "draft",
+    status: "ships_later",
   });
 
   const [image, setImage] = useState(null);
@@ -49,6 +49,7 @@ export default function AddProduct() {
         data,
         {
           withCredentials: true,
+          
         }
       );
 
@@ -61,14 +62,13 @@ export default function AddProduct() {
         price: "",
         stock: 0,
         categoryId: "",
-        status: "draft",
+        status: "ships_later",
       });
 
       setImage(null);
 
     } catch (error) {
-      console.error(error);
-
+      console.log("Server said:", error.response?.data);
       alert(
         error.response?.data?.message ||
         "Failed to add product"
@@ -206,8 +206,9 @@ export default function AddProduct() {
             onChange={handleChange}
             className="w-full border rounded-lg p-3"
           >
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
+            <option value="instock">In Stock</option>
+            <option value="outofstock">Out of Stock</option>
+            <option value="ships_later">Ships Later</option>
           </select>
         </div>
 

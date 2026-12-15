@@ -11,7 +11,7 @@ export default function Products() {
     const fetchProducts = async () => {
       try {
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/products?status=active`
+          `${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
         );
 
         setProducts(response.data.products);
@@ -38,6 +38,8 @@ export default function Products() {
             <Image
               src={product.imageUrl}
               alt={product.name}
+              width={400}
+              height={400}
               className="w-full h-72 object-cover rounded-lg"
             />
 

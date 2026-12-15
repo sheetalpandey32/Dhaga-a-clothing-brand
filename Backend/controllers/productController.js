@@ -74,9 +74,11 @@ export const getAllProducts = async (req, res) => {
   try {
     const allProducts = await db
       .select()
-      .from(products);
+      .from(products)
+      .where(eq(products.status, "instock"));
 
     return res.status(200).json({
+      success: true,
       products: allProducts,
     });
 

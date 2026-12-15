@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FiBox, FiLayers, FiShoppingBag, FiUsers } from "react-icons/fi";
 import api, { getErrorMessage } from "@/src/services/api.js";
 import { useAuth } from "@/src/hooks/useAuth.js";
+
 
 function Stat({ icon: Icon, label, value, hint }) {
   return (
@@ -27,10 +28,14 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({ products: null, categories: null, recent: [] });
   const [error, setError] = useState("");
 
+
   useEffect(() => {
     let cancelled = false;
     Promise.all([api.get("/product", { params: { limit: 5 } }), api.get("/category")])
       .then(([p, c]) => {
+        console.log(" Product api response: " ,p.data); 
+        console.log(" Category api response: " ,c.data); 
+
         if (cancelled) return;
         setStats({
           products: p.data.pagination?.total ?? 0,
@@ -71,7 +76,7 @@ export default function AdminDashboard() {
         </div>
         {stats.recent.length === 0 ? (
           <p className="px-6 py-12 text-center text-sm text-ink-500">
-            No products yet. Create one with <code className="rounded bg-cream-200 px-1.5 py-0.5">POST /api/product</code>.
+            No products yet. Create one with <code className="rounded bg-cream-200 px-1.5 py-0.5">POST /product</code>.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -95,7 +100,7 @@ export default function AdminDashboard() {
                           p.stock > 0 ? "bg-brand-50 text-brand-700" : "bg-clay-50 text-clay-700"
                         }`}
                       >
-                        {p.stock > 0 ? `${p.stock} in stock` : "Out of stock"}
+                        {p.stock > 0 ? `${p.stock} instock` : "outofstock"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-ink-500">{new Date(p.createdAt).toLocaleDateString()}</td>

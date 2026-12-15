@@ -16,12 +16,13 @@ export default function ProductsPage() {
     const loadProducts = async () => {
       try {
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/product`,
+          `${process.env.NEXT_PUBLIC_API_URL}/product`,
           { withCredentials: true }
         );
 
         if (!cancelled) {
           setProducts(response.data.products);
+          console.log(response.data.products[0]);
         }
       } catch (error) {
         if (!cancelled) {
@@ -99,13 +100,16 @@ export default function ProductsPage() {
               <tr key={product.id} className="border-b">
 
                 <td className="p-3">
-                  {product.imageUrl && (
-                    <Image
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="w-14 h-14 object-cover rounded"
-                    />
-                  )}
+                  {product.imageUrl && !product.imageUrl.endsWith("undefined") && (
+                         <Image
+                         src={`http://localhost:5000${product.imageUrl}`}
+                         alt={product.name}
+                         width={56}
+                         height={56}
+                         unoptimized
+                         className="w-14 h-14 object-cover rounded"
+                        />
+                     )}
                 </td>
 
                 <td className="p-3">
