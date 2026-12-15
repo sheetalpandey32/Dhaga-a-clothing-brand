@@ -10,9 +10,10 @@ export default function AddProduct() {
     name: "",
     slug: "",
     description: "",
+    gender:"unisex",
     price: "",
     stock: 0,
-    categoryId: "",
+    categoryName: "",
     status: "ships_later",
   });
 
@@ -59,9 +60,10 @@ export default function AddProduct() {
         name: "",
         slug: "",
         description: "",
+        gender:"unisex",
         price: "",
         stock: 0,
-        categoryId: "",
+        categoryName: "",
         status: "ships_later",
       });
 
@@ -128,7 +130,23 @@ export default function AddProduct() {
             className="w-full border rounded-lg p-3"
           />
         </div>
+         
+         <div>
+          <label className="block mb-2">
+           Gender
+          </label>
 
+          <select
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            className="w-full border rounded-lg p-3"
+          >
+            <option value="women">Women</option>
+            <option value="men">Men</option>
+            <option value="unisex">Unisex</option>
+          </select>
+        </div>
         <div className="grid grid-cols-2 gap-4">
 
           <div>
@@ -167,17 +185,19 @@ export default function AddProduct() {
 
         <div>
           <label className="block mb-2">
-            Category ID
+            Category Name
           </label>
 
-          <input
-            type="number"
-            name="categoryId"
-            value={formData.categoryId}
+          <select
+            name="categoryName"
+            value={formData.categoryName}
             onChange={handleChange}
-            required
             className="w-full border rounded-lg p-3"
-          />
+          >
+            <option value="outwear">Outwear</option>
+            <option value="everyday">Everyday</option>
+            <option value="celebration">Celebration</option>
+          </select>
         </div>
 
         <div>

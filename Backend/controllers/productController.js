@@ -1,24 +1,21 @@
-import { and, asc, count, desc, eq, ilike } from 'drizzle-orm';
+import { eq} from 'drizzle-orm';
 import ErrorHandler from '../utils/errorHandler.js';
 import db from '../config/db.js';
 import { products } from '../drizzle/schema.js';
 
 export const createProduct = async (req, res) => {
   try {
-    console.log("Create product request body:", req.body);
-    const { 
+    const {
       name,
       slug,
       description,
       price,
       stock,
-      categoryId,
-      imageUrl,
+      categoryName,
       status,
     } = req.body;
 
-    // Basic validation
-    if (!name || !slug || price === undefined || !categoryId) {
+    if (!name || !slug || price === undefined || !categoryName) {
       return res.status(400).json({
         message: "Required product fields are missing",
       });
@@ -26,15 +23,15 @@ export const createProduct = async (req, res) => {
 
     const parsedPrice = Number(price);
     const parsedStock = Number(stock ?? 0);
-    const parsedCategoryId = Number(categoryId);
+    const cleanCategoryName =
+      typeof categoryName === "string" ? categoryName.trim() : "";
 
     if (
       !Number.isFinite(parsedPrice) ||
       parsedPrice < 0 ||
       !Number.isInteger(parsedStock) ||
       parsedStock < 0 ||
-      !Number.isInteger(parsedCategoryId) ||
-      parsedCategoryId <= 0
+      cleanCategoryName === ""
     ) {
       return res.status(400).json({
         message: "Invalid price, stock or category",
@@ -49,9 +46,9 @@ export const createProduct = async (req, res) => {
         description,
         price: parsedPrice.toFixed(2),
         stock: parsedStock,
-        categoryId: parsedCategoryId,
+        categoryName: cleanCategoryName,
         imageUrl: req.file ? `/upload/${req.file.filename}` : null,
-        status: status ?? "ships_later",
+        status: status ?? "instock",
       })
       .returning();
 
@@ -59,16 +56,11 @@ export const createProduct = async (req, res) => {
       message: "Product created successfully",
       product: newProduct,
     });
-
   } catch (error) {
     console.error("Create product error:", error);
-
-    return res.status(500).json({
-      message: "Failed to create product",
-    });
+    return res.status(500).json({ message: "Failed to create product" });
   }
 };
-
 // Get all products
 export const getAllProducts = async (req, res) => {
   try {

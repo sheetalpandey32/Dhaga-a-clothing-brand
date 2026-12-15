@@ -4,21 +4,21 @@ import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import Image from "next/image";
 
-const products = [
-	{ id: 1, name: "Dharan Dhaka Shirt", category: "Everyday", gender: "Men", price: 2850, oldPrice: 3500, sizes: ["S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85", tag: "Bestseller" },
-	{ id: 2, name: "Pahad Handwoven Jacket", category: "Outerwear", gender: "Women", price: 4900, oldPrice: 6200, sizes: ["S", "M", "L"], image: "https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=900&q=85", tag: "-20%" },
-	{ id: 3, name: "Kathmandu Everyday Tee", category: "Everyday", gender: "Men", price: 1450, oldPrice: null, sizes: ["S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85", tag: "New" },
-	{ id: 4, name: "Maya Wrap Dress", category: "Celebration", gender: "Women", price: 4200, oldPrice: 5200, sizes: ["S", "M", "L"], image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=900&q=85", tag: "-19%" },
-	{ id: 5, name: "Himalayan Utility Overshirt", category: "Outerwear", gender: "Men", price: 3800, oldPrice: null, sizes: ["M", "L", "XL"], image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85", tag: "Made in Nepal" },
-	{ id: 6, name: "Aama's Garden Blouse", category: "Celebration", gender: "Women", price: 3100, oldPrice: 3900, sizes: ["S", "M", "L"], image: "https://images.unsplash.com/photo-1551163943-3f6a855d1153?auto=format&fit=crop&w=900&q=85", tag: "-20%" },
-];
-
 const categories = [
 	{ name: "Everyday", subtitle: "Good things, made for every day", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85", number: "01" },
 	{ name: "Celebration", subtitle: "A little colour. A lot of feeling.", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85", number: "02" },
 	{ name: "Outerwear", subtitle: "Layers for the long way home", image: "https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=1000&q=85", number: "03" },
-
 ];
+
+/* Backend origin, e.g. http://localhost:5000 (strips a trailing /api) */
+const backendOrigin = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/api\/?$/, "");
+
+/* Works for both full URLs and backend paths like /upload/file.jpg */
+const getImageSrc = (imageUrl) => {
+	if (!imageUrl) return null;
+	if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+	return `${backendOrigin}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+};
 
 /* Reusable class groups */
 const serif = "font-serif";
@@ -32,39 +32,49 @@ const filterBase =
   "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0562F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f2ea]";
 
-
-
 export default function Home() {
-  const [products, setProducts] = useState([]);
-  const [gender, setGender] = useState("All");
-  const [category, setCategory] = useState("All");
-  const [size, setSize] = useState("All sizes");
-  const [sort, setSort] = useState("featured");
+	const [products, setProducts] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [gender, setGender] = useState("All");
+	const [category, setCategory] = useState("All");
+	const [size, setSize] = useState("All sizes");
+	const [sort, setSort] = useState("featured");
 
-	 useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
-        );
-        setProducts(res.data.products);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchProducts();
-  }, []);
+	useEffect(() => {
+		const fetchProducts = async () => {
+			try {
+				const res = await axios.get(
+					`${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
+				);
+				setProducts(res.data.products || []);
+			} catch (error) {
+				console.error(error);
+			} finally {
+				setLoading(false);
+			}
+		};
+		fetchProducts();
+	}, []);
 
-  const visibleProducts = useMemo(() => {
-    const filtered = products.filter((product) =>
-      (gender === "All" || product.gender === gender) &&
-      (category === "All" || product.category === category) &&
-      (size === "All sizes" || product.sizes?.includes(size))
-    );
-    if (sort === "low") filtered.sort((a, b) => a.price - b.price);
-    if (sort === "high") filtered.sort((a, b) => b.price - a.price);
-    return filtered;
-  }, [products, gender, category, size, sort]);
+	const visibleProducts = useMemo(() => {
+		const filtered = products.filter((product) => {
+			/* Gender and sizes aren't stored by the backend yet, so products
+			   without those fields are not hidden by those filters. */
+			const matchesGender =
+				gender === "All" || !product.gender || product.gender === gender;
+			const matchesCategory =
+				category === "All" ||
+				(product.categoryName || "").toLowerCase() === category.toLowerCase();
+			const matchesSize =
+				size === "All sizes" ||
+				!Array.isArray(product.sizes) ||
+				product.sizes.includes(size);
+			return matchesGender && matchesCategory && matchesSize;
+		});
+		if (sort === "low") filtered.sort((a, b) => Number(a.price) - Number(b.price));
+		if (sort === "high") filtered.sort((a, b) => Number(b.price) - Number(a.price));
+		return filtered;
+	}, [products, gender, category, size, sort]);
 
 	return (
 		<main className="bg-cream-100 text-ink-900">
@@ -80,21 +90,21 @@ export default function Home() {
 							"linear-gradient(90deg, rgba(20,33,27,.77) 0%, rgba(20,33,27,.48) 45%, rgba(20,33,27,.03) 100%), url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2000&q=90')",
 					}}
 				/>
-					<div className="relative z-10 max-w-5xl animate-rise px-[8%] py-20">
-						<div className={eyebrow}>A little bit of home, wherever you go</div>
-						<h1 className={`${serif} mt-4 text-[clamp(44px,7vw,82px)] font-medium leading-[1.05]`}>
-							Made with care.<br />Made for you.
-						</h1>
-						<p className="mt-5 max-w-lg text-md leading-[1.8] text-[#eee8dc] md:text-base">
-							Thoughtfully made pieces inspired by the colours, craft, and stories of Nepal.
-						</p>
+				<div className="relative z-10 max-w-5xl animate-rise px-[8%] py-20">
+					<div className={eyebrow}>A little bit of home, wherever you go</div>
+					<h1 className={`${serif} mt-4 text-[clamp(44px,7vw,82px)] font-medium leading-[1.05]`}>
+						Made with care.<br />Made for you.
+					</h1>
+					<p className="mt-5 max-w-lg text-md leading-[1.8] text-[#eee8dc] md:text-base">
+						Thoughtfully made pieces inspired by the colours, craft, and stories of Nepal.
+					</p>
 					<a className={button} href="#shop">Discover the collection <span>→</span></a>
 				</div>
 
 				<div className="absolute bottom-9 right-[4%] text-[9px] uppercase tracking-[.2em] text-[#eee8dc] [writing-mode:vertical-rl]">
 					Made with care in Nepal · Since 2020
 				</div>
-			</section>	
+			</section>
 
 			<section className="px-5 pb-18 pt-24 text-center " id="shop">
 				<div className={eyebrow}>A little bit of home, wherever you go</div>
@@ -132,48 +142,48 @@ export default function Home() {
 						<div className={eyebrow}>Made for your everyday</div>
 						<h2 className={`${serif} mt-2 text-[clamp(32px,4vw,48px)] font-medium leading-[1.15]`}>Pieces to keep close.</h2>
 					</div>
-	<div
-  className="grid w-full grid-cols-2 gap-3 rounded-xl border-2 border-[#2a1a12] bg-[#f5f2ea] p-3 shadow-[6px_6px_0_0_#C0562F] sm:w-auto sm:grid-flow-col sm:auto-cols-max sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
-  aria-label="Filter products"
->
-  {["All", "Women", "Men"].map((item) => (
-    <button
-      key={item}
-      className={`${filterBase} ${gender === item ? "bg-brand-900 text-gold-900  -translate-x-0.5 -translate-y-0.5" : ""}`}
-      onClick={() => setGender(item)}
-    >
-      {item}
-    </button>
-  ))}
+					<div
+						className="grid w-full grid-cols-2 gap-3 rounded-xl border-2 border-[#2a1a12] bg-[#f5f2ea] p-3 shadow-[6px_6px_0_0_#C0562F] sm:w-auto sm:grid-flow-col sm:auto-cols-max sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
+						aria-label="Filter products"
+					>
+						{["All", "Women", "Men"].map((item) => (
+							<button
+								key={item}
+								className={`${filterBase} ${gender === item ? "bg-brand-900 text-gold-900  -translate-x-0.5 -translate-y-0.5" : ""}`}
+								onClick={() => setGender(item)}
+							>
+								{item}
+							</button>
+						))}
 
-  <div className="relative">
-    <select
-      className={`${filterBase} appearance-none pr-9`}
-      aria-label="Filter by size"
-      value={size}
-      onChange={(event) => setSize(event.target.value)}
-    >
-      <option>All sizes</option>
-      {["S", "M", "L", "XL"].map((item) => <option key={item}>{item}</option>)}
-    </select>
-    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#C0562F]">▼</span>
-  </div>
+						<div className="relative">
+							<select
+								className={`${filterBase} appearance-none pr-9`}
+								aria-label="Filter by size"
+								value={size}
+								onChange={(event) => setSize(event.target.value)}
+							>
+								<option>All sizes</option>
+								{["S", "M", "L", "XL"].map((item) => <option key={item}>{item}</option>)}
+							</select>
+							<span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#C0562F]">▼</span>
+						</div>
 
-  <div className="relative">
-    <select
-      className={`${filterBase} appearance-none pr-9`}
-      aria-label="Sort by price"
-      value={sort}
-      onChange={(event) => setSort(event.target.value)}
-    >
-      <option value="featured">Featured</option>
-      <option value="low">Price: low to high</option>
-      <option value="high">Price: high to low</option>
-    </select>
-    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#C0562F]">▼</span>
-          </div>
-        </div>
-</div>
+						<div className="relative">
+							<select
+								className={`${filterBase} appearance-none pr-9`}
+								aria-label="Sort by price"
+								value={sort}
+								onChange={(event) => setSort(event.target.value)}
+							>
+								<option value="featured">Featured</option>
+								<option value="low">Price: low to high</option>
+								<option value="high">Price: high to low</option>
+							</select>
+							<span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#C0562F]">▼</span>
+						</div>
+					</div>
+				</div>
 
 				{category !== "All" && (
 					<button className={`${filterBase} mb-5 border-brand-800 text-white`} onClick={() => setCategory("All")}>
@@ -182,34 +192,53 @@ export default function Home() {
 				)}
 
 				<div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-9">
-					{visibleProducts.length ? (
-						visibleProducts.map((product) => (
-							<article className="group" key={product.id}>
-								<div className="relative h-58 overflow-hidden bg-[#e8e4da] min-[420px]:h-73 md:h-95">
-									<Image
-										src={product.imageUrl}
-										alt={product.name}
-										fill
-										sizes="(max-width: 760px) 50vw, 33vw"
-										unoptimized
-										className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-									/>
-									<span className="absolute left-4 top-4 bg-cream-100 px-2.5 py-2 text-[9px] uppercase tracking-widest">
-										{product.tag}
-									</span>
-								</div>
-								<div className="flex justify-between gap-3 pt-4">
-									<div>
-										<h3 className="mb-1.5 mt-0 text-[13px] font-medium">{product.name}</h3>
-										<p className="m-0 text-[11px] text-[#85857c]">{product.gender} · {product.category}</p>
+					{loading ? (
+						<div className="col-span-full py-15 text-center text-[#777]">
+							Loading pieces...
+						</div>
+					) : visibleProducts.length ? (
+						visibleProducts.map((product) => {
+							const imageSrc = getImageSrc(product.imageUrl);
+							return (
+								<article className="group" key={product.id}>
+									<div className="relative h-58 overflow-hidden bg-[#e8e4da] min-[420px]:h-73 md:h-95">
+										{imageSrc ? (
+											<Image
+												src={imageSrc}
+												alt={product.name}
+												fill
+												sizes="(max-width: 760px) 50vw, 33vw"
+												unoptimized
+												className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+											/>
+										) : (
+											<div className="h-full w-full bg-[#e8e4da]" />
+										)}
+										{product.tag && (
+											<span className="absolute left-4 top-4 bg-cream-100 px-2.5 py-2 text-[9px] uppercase tracking-widest">
+												{product.tag}
+											</span>
+										)}
 									</div>
-									<div className="whitespace-nowrap text-md">
-										Rs. {product.price.toLocaleString()}
-										{product.oldPrice && <span className="ml-2 text-ink-400 line-through">{product.oldPrice.toLocaleString()}</span>}
+									<div className="flex justify-between gap-3 pt-4">
+										<div>
+											<h3 className="mb-1.5 mt-0 text-[13px] font-medium">{product.name}</h3>
+											<p className="m-0 text-[11px] text-[#85857c]">
+												{product.gender ? `${product.gender} · ` : ""}{product.categoryName}
+											</p>
+										</div>
+										<div className="whitespace-nowrap text-md">
+											Rs. {Number(product.price).toLocaleString()}
+											{product.oldPrice && (
+												<span className="ml-2 text-ink-400 line-through">
+													{Number(product.oldPrice).toLocaleString()}
+												</span>
+											)}
+										</div>
 									</div>
-								</div>
-							</article>
-						))
+								</article>
+							);
+						})
 					) : (
 						<div className="col-span-full py-15 text-center text-[#777]">
 							No pieces match those filters. Try another size or category.
@@ -278,7 +307,6 @@ export default function Home() {
 					</div>
 				</a>
 			</section>
-
 		</main>
 	);
 }
