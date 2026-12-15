@@ -1,0 +1,271 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cb9e7346-ca01-4258-a261-713cba7de9ef",
+  "prevIds": [
+    "7ebaf198-84de-4eb2-b243-ac1f3763ead5"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "gender"
+      ],
+      "writes": [
+        "s|enum|public.gender",
+        "n|enum|public.gender",
+        "e|enum|public.gender",
+        "n|type|public.gender"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "product_variants",
+        "price"
+      ],
+      "writes": [
+        "s|col|public.product_variants.price",
+        "n|col|public.product_variants.price",
+        "e|col|public.product_variants.price"
+      ],
+      "reads": [
+        "n|tbl|public.product_variants",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "gender"
+      ],
+      "writes": [
+        "s|col|public.products.gender",
+        "n|col|public.products.gender",
+        "e|col|public.products.gender"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|enum|public.gender"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "product_images",
+        "created_at"
+      ],
+      "writes": [
+        "s|col|public.product_images.created_at",
+        "n|col|public.product_images.created_at",
+        "e|col|public.product_images.created_at"
+      ],
+      "reads": [
+        "n|tbl|public.product_images",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "product_variants",
+        "size"
+      ],
+      "writes": [
+        "s|colprop|public.product_variants.size.notNull",
+        "s|colprop|public.product_variants.size.default"
+      ],
+      "reads": [
+        "n|tbl|public.product_variants",
+        "n|sch|public",
+        "n|col|public.product_variants.size"
+      ],
+      "sqlHash": "dde37c44be5d469c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "product_variants",
+        "color"
+      ],
+      "writes": [
+        "s|colprop|public.product_variants.color.notNull",
+        "s|colprop|public.product_variants.color.default"
+      ],
+      "reads": [
+        "n|tbl|public.product_variants",
+        "n|sch|public",
+        "n|col|public.product_variants.color"
+      ],
+      "sqlHash": "b7df8813e7d197bd"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "product_variants",
+        "sku"
+      ],
+      "writes": [
+        "s|colprop|public.product_variants.sku.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.product_variants",
+        "n|sch|public",
+        "n|col|public.product_variants.sku"
+      ],
+      "sqlHash": "5cafea320078db27"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "product_variants",
+        "product_size_color_unique"
+      ],
+      "writes": [
+        "s|idx|public.product_size_color_unique",
+        "n|idx|public.product_size_color_unique",
+        "e|idx|public.product_size_color_unique",
+        "n|rel|public.product_size_color_unique"
+      ],
+      "reads": [
+        "n|tbl|public.product_variants",
+        "n|sch|public",
+        "n|col|public.product_variants.product_id",
+        "n|col|public.product_variants.size",
+        "n|col|public.product_variants.color"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "gender",
+        "values": [
+          "men",
+          "women"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_variants",
+        "name": "price",
+        "type": "numeric(10,2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "gender",
+        "type": "gender",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unisex'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_variants",
+        "name": "product_size_color_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "product_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "size",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "color",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"product_images\",\"created_at\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"product_variants\",\"size\"]",
+      "set": {
+        "notNull": true,
+        "default": "'One Size'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"product_variants\",\"color\"]",
+      "set": {
+        "notNull": true,
+        "default": "'Default'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"product_variants\",\"sku\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}
