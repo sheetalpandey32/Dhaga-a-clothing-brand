@@ -4,6 +4,13 @@ import axios from 'axios';
 
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api').replace(/\/$/, '');
 
+/** Turns a stored path like /upload/file.jpg into a full backend URL. */
+export const getImageUrl = (path) => {
+  if (!path || path.endsWith('undefined')) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL.replace(/\/api$/, '')}${path}`;
+};
+
 // Fired when an authenticated request comes back 401, so AuthContext can clear stale state.
 export const AUTH_EVENT = 'auth:unauthorized';
 
