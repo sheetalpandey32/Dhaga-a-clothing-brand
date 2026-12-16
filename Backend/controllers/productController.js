@@ -1,7 +1,7 @@
 import { eq} from 'drizzle-orm';
 import ErrorHandler from '../utils/errorHandler.js';
 import db from '../config/db.js';
-import { products } from '../drizzle/schema.js';
+import { categories, products } from '../drizzle/schema.js';
 
 export const createProduct = async (req, res) => {
   try {
@@ -9,6 +9,7 @@ export const createProduct = async (req, res) => {
       name,
       slug,
       description,
+      gender,
       price,
       stock,
       categoryName,
@@ -35,6 +36,16 @@ export const createProduct = async (req, res) => {
     ) {
       return res.status(400).json({
         message: "Invalid price, stock or category",
+      });
+    }
+    const [category] = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.name, cleanCategoryName));
+
+    if(!category){
+      return res.status(400).json({
+        message: `category "${cleanCategoryName}" doesnot exists`,
       });
     }
 

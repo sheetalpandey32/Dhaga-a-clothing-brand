@@ -29,6 +29,8 @@ app.use(cookieParser());
 
 app.get('/api/health', (_req, res) => res.json({ success: true, status: 'ok', time: new Date().toISOString() }));
 
+app.use('/upload', express.static('upload'));
+
 app.use(arcjetMiddleware);
 
 app.use('/api/user', authRoutes);
@@ -40,7 +42,6 @@ app.use((err, req, res, next) => {
   console.error('ERROR:', err);
   res.status(err.statusCode || 500).json({ message: err.message });
 });
-app.use('/upload', express.static('upload'));
 
 app.use(notFound);
 app.use(errorHandler);

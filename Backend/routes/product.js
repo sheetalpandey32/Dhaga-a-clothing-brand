@@ -1,11 +1,9 @@
 import express from 'express';
-import multer from 'multer';
 import * as productController from '../controllers/productController.js';
 import { protect, restrictTo } from '../middlewares/authRoles.js';
-
+import uploadImage from '../middlewares/upload.js';
 
 const router = express.Router();
-const upload = multer(); 
 
 // Public routes
 router.get('/', productController.getAllProducts);
@@ -20,7 +18,7 @@ router.post(
   },
   protect,
   restrictTo('admin'),
-  upload.single('image'),
+  uploadImage,
   productController.createProduct
 );
 router.put('/:id', protect, restrictTo('admin'), productController.updateProduct);

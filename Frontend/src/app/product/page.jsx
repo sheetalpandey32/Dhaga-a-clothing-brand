@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Image from "next/image";
+import { getImageUrl } from "../../services/api";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
@@ -35,13 +36,16 @@ export default function Products() {
         {products.map((product) => (
           <div key={product.id}>
 
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              width={400}
-              height={400}
-              className="w-full h-72 object-cover rounded-lg"
-            />
+            {getImageUrl(product.imageUrl) && (
+              <Image
+                src={getImageUrl(product.imageUrl)}
+                alt={product.name}
+                width={400}
+                height={400}
+                unoptimized
+                className="w-full h-72 object-cover rounded-lg"
+              />
+            )}
 
             <h2 className="font-semibold mt-3">
               {product.name}

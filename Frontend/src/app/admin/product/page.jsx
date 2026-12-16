@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
+import { getImageUrl } from "../../../services/api";
 
 
 export default function ProductsPage() {
@@ -100,9 +101,9 @@ export default function ProductsPage() {
               <tr key={product.id} className="border-b">
 
                 <td className="p-3">
-                  {product.imageUrl && !product.imageUrl.endsWith("undefined") && (
+                  {getImageUrl(product.imageUrl) && (
                          <Image
-                         src={`http://localhost:5000${product.imageUrl}`}
+                         src={getImageUrl(product.imageUrl)}
                          alt={product.name}
                          width={56}
                          height={56}

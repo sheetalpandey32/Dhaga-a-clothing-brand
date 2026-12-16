@@ -1,5 +1,6 @@
 import fs from 'fs';
 import crypto from 'crypto';
+import multer from 'multer';
 
 const extensions = {
   'image/jpeg': '.jpg',
@@ -9,7 +10,7 @@ const extensions = {
 
 const upload = multer({
   storage: multer.diskStorage({
-    destination: 'uploads/', // multer creates this folder
+    destination: 'upload/', // same folder server.js serves at /upload
     filename: (req, file, cb) => {
       cb(null, crypto.randomUUID() + extensions[file.mimetype]);
     },
@@ -32,3 +33,5 @@ const uploadImage = (req, res, next) => {
     next();
   });
 };
+
+export default uploadImage;

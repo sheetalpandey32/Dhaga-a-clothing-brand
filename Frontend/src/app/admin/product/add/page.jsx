@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import axios from "axios";
 
@@ -19,6 +19,15 @@ export default function AddProduct() {
 
   const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get(`${process.env.NEXT_PUBLIC_API_URL}/category`)
+      .then((res) => setCategories(res.data))
+      .catch((error) => console.error("Error fetching categories:", error));
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -190,13 +199,17 @@ export default function AddProduct() {
 
           <select
             name="categoryName"
+            required
             value={formData.categoryName}
             onChange={handleChange}
             className="w-full border rounded-lg p-3"
           >
-            <option value="outwear">Outwear</option>
-            <option value="everyday">Everyday</option>
-            <option value="celebration">Celebration</option>
+            <option value="" disabled>Select a category</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.name}>
+                {category.name}
+              </option>
+            ))}
           </select>
         </div>
 
