@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import Image from "next/image";
+import Link from "next/link";
 
 const categories = [
 	{ name: "Everyday", subtitle: "Good things, made for every day", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85", number: "01" },
@@ -58,10 +59,10 @@ export default function Home() {
 
 	const visibleProducts = useMemo(() => {
 		const filtered = products.filter((product) => {
-			/* Gender and sizes aren't stored by the backend yet, so products
-			   without those fields are not hidden by those filters. */
+			/* Unisex shows under both genders. Products without variants
+			   are not hidden by the size filter. */
 			const matchesGender =
-				gender === "All" || !product.gender || product.gender === gender;
+				gender === "All" || !product.gender || [gender.toLowerCase(), "unisex"].includes(product.gender);
 			const matchesCategory =
 				category === "All" ||
 				(product.categoryName || "").toLowerCase() === category.toLowerCase();
@@ -201,6 +202,7 @@ export default function Home() {
 							const imageSrc = getImageSrc(product.imageUrl);
 							return (
 								<article className="group" key={product.id}>
+									<Link href={`/product/${product.id}`} className="block">
 									<div className="relative h-58 overflow-hidden bg-[#e8e4da] min-[420px]:h-73 md:h-95">
 										{imageSrc ? (
 											<Image
@@ -236,6 +238,7 @@ export default function Home() {
 											)}
 										</div>
 									</div>
+									</Link>
 								</article>
 							);
 						})

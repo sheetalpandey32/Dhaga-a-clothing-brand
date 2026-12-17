@@ -1,4 +1,5 @@
 import { Bodoni_Moda, DM_Sans, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Suspense } from "react";
 import Providers from "@/src/context/provide";
 import "./globals.css";
 import Navbar from "@/src/components/Navbar";
@@ -42,9 +43,13 @@ export default function RootLayout({ children }) {
     >
       <body className="flex min-h-full flex-col">
         <Providers>
-          <Navbar />
+          <Suspense>
+            <Navbar />
+          </Suspense>
           <div className="flex-1">{children}</div>
-          <Footer />
+          <Suspense>
+            <Footer />
+          </Suspense>
         </Providers>
       </body>
     </html>

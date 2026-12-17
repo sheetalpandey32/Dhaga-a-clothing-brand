@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Image from "next/image";
+import Link from "next/link";
 import { getImageUrl } from "../../services/api";
 
 export default function Products() {
@@ -34,7 +35,7 @@ export default function Products() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
         {products.map((product) => (
-          <div key={product.id}>
+          <Link key={product.id} href={`/product/${product.id}`} className="block">
 
             {getImageUrl(product.imageUrl) && (
               <Image
@@ -55,7 +56,7 @@ export default function Products() {
               Rs. {product.price}
             </p>
 
-          </div>
+          </Link>
         ))}
 
       </div>

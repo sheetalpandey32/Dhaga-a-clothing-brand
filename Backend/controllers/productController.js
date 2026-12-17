@@ -1,7 +1,48 @@
 import { eq} from 'drizzle-orm';
 import ErrorHandler from '../utils/errorHandler.js';
 import db from '../config/db.js';
-import { categories, products } from '../drizzle/schema.js';
+import { categories, products, productVariants } from '../drizzle/schema.js';
+
+const GENDERS = ['men', 'women', 'unisex'];
+
+//form-data sends arrays as json string
+const parseList = (value) => {
+  if (!value) return [];
+  try {
+    const list = JSON.parse(value);
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
+  }
+};
+
+const isHttpUrl = (value) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+const cleanVariants = (list) => {
+  const seen = new Set();
+  const rows = [];
+  for (const item of list) {
+    const color = String(item?.color ?? '').trim() || 'Default';
+    const size = String(item?.size ?? '').trim() || 'One Size';
+    const stock = Number(item?.stock || 0);
+    const hasPrice = item?.price !== undefined && item?.price !== null && item?.price !== '';
+    const price = hasPrice ? Number(item.price) : null;
+    const key = `${color}|${size}`.toLowerCase();
+
+    if (color.length > 50 || size.length > 30 || seen.has(key)) return null;
+    if (!Number.isInteger(stock) || stock < 0) return null;
+    if (hasPrice && (!Number.isFinite(price) || price < 0)) return null;
+
+    seen.add(key);
+    rows.push({ color, size, stock, price: hasPrice ? price.toFixed(2) : null });
+  }
+  return rows;
+};
 
 export const createProduct = async (req, res) => {
   try {
@@ -14,6 +55,8 @@ export const createProduct = async (req, res) => {
       stock,
       categoryName,
       status,
+      imageUrls,
+      variants,
     } = req.body;
 
     if (!name || !slug || price === undefined || !categoryName) {
@@ -48,20 +91,57 @@ export const createProduct = async (req, res) => {
         message: `category "${cleanCategoryName}" doesnot exists`,
       });
     }
+     const urlList = parseList(imageUrls);
+    if (!urlList || !urlList.every((url) => typeof url === "string" && isHttpUrl(url))) {
+      return res.status(400).json({ message: "Image URLs must start with http:// or https://" });
+    }
+ 
+    const variantList = parseList(variants);
+    const variantRows = variantList && cleanVariants(variantList);
+    if (!variantRows) {
+      return res.status(400).json({
+        message: "Check the variants: each color and size pair must be unique, with a valid stock and price",
+      });
+    }
 
-    const [newProduct] = await db
-      .insert(products)
-      .values({
-        name,
-        slug,
-        description,
-        price: parsedPrice.toFixed(2),
-        stock: parsedStock,
-        categoryName: cleanCategoryName,
-        imageUrl: req.file ? `/upload/${req.file.filename}` : null,
-        status: status ?? "instock",
-      })
-      .returning();
+      if (gender && !GENDERS.includes(gender)) {
+      return res.status(400).json({ message: "Invalid gender" });
+    }
+
+     const images = [...(req.files ?? []).map((file) => `/upload/${file.filename}`), ...urlList];
+    
+     const newProduct = await db.transaction(async (tx) => {
+      const [product] = await tx   
+        .insert(products)
+        .values({
+          name,
+          slug,
+          description,
+          gender: gender || "unisex",
+          price: parsedPrice.toFixed(2),
+          stock: variantRows.length
+            ? variantRows.reduce((total, row) => total + row.stock, 0)
+            : parsedStock,
+          categoryName: cleanCategoryName,
+          imageUrl: images[0] ?? null,
+          status: status ?? "instock",
+        })
+        .returning();
+
+      if (images.length) {
+        await tx.insert(productImages).values(
+          images.map((imageUrl, i) => ({ productId: product.id, imageUrl, isPrimary: i === 0 }))
+        );
+      }
+
+      if (variantRows.length) {
+        await tx.insert(productVariants).values(
+          variantRows.map((row, i) => ({ ...row, productId: product.id, sku: `DH-${product.id}-${i + 1}` }))
+        );
+      }
+
+      return product;
+    });
 
     return res.status(201).json({
       message: "Product created successfully",
@@ -80,9 +160,17 @@ export const getAllProducts = async (req, res) => {
       .from(products)
       .where(eq(products.status, "instock"));
 
+      const variantSizes = await db
+      .select({ productId: productVariants.productId, size: productVariants.size })
+      .from(productVariants);
+
+    const withSizes = allProducts.map((product) => {
+      const sizes = variantSizes.filter((v) => v.productId === product.id).map((v) => v.size);
+      return sizes.length ? { ...product, sizes: [...new Set(sizes)] } : product;
+     });
     return res.status(200).json({
       success: true,
-      products: allProducts,
+      products: withSizes,
     });
 
   } catch (error) {
@@ -115,8 +203,19 @@ export const getProductById = async (req, res) => {
         message: "Product not found",
       });
     }
+     const images = await db
+      .select()
+      .from(productImages)
+      .where(eq(productImages.productId, id))
+      .orderBy(productImages.id);
 
-    return res.status(200).json({ product });
+    const variants = await db
+      .select()
+      .from(productVariants)
+      .where(eq(productVariants.productId, id))
+      .orderBy(productVariants.id);
+
+    return res.status(200).json({ product: { ...product, images, variants } });
 
   } catch (error) {
     console.error(error);
