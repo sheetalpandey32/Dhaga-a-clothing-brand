@@ -1,7 +1,7 @@
 import { eq} from 'drizzle-orm';
 import ErrorHandler from '../utils/errorHandler.js';
 import db from '../config/db.js';
-import { categories, products, productVariants } from '../drizzle/schema.js';
+import { categories, products, productVariants, productImages } from '../drizzle/schema.js';
 
 const GENDERS = ['men', 'women', 'unisex'];
 
