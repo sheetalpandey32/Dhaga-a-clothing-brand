@@ -202,7 +202,7 @@ export default function Home() {
 							const imageSrc = getImageSrc(product.imageUrl);
 							return (
 								<article className="group" key={product.id}>
-									<Link href={`/product/${product.id}`} className="block">
+									<Link href={`/product/${product.slug}`} className="block">
 									<div className="relative h-58 overflow-hidden bg-[#e8e4da] min-[420px]:h-73 md:h-95">
 										{imageSrc ? (
 											<Image
