@@ -127,7 +127,7 @@ export default function ProductsPage() {
 
                 <td className="p-3 space-x-3">
                   <Link
-                    href={`/admin/product/edit/${product.slug}`}
+                    href={`/admin/product/edit/${product.id}`}
                     className="text-blue-600"
                   >
                     Edit

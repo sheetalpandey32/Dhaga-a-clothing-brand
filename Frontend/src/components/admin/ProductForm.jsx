@@ -369,15 +369,23 @@ export default function ProductForm({ product }) {
             <option value="ships_later">Ships Later</option>
           </select>
         </div>
-
+         <div className="flex gap-6">
         <button
           type="submit"
           disabled={loading}
-          className="bg-black text-white px-6 py-3 rounded-lg disabled:opacity-50"
+          className="bg-black text-white px-6 py-3 rounded-lg disabled:opacity-50 "
         >
           {loading ? "Saving..." : product ? "Save Changes" : "Add Product"}
         </button>
-
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => router.push("/admin/product")}
+          className="bg-black text-white px-6 py-3 rounded-lg disabled:opacity-50"
+        >
+          Cancel
+        </button>
+         </div>
       </form>
     </div>
   );

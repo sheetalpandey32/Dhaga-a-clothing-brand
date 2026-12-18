@@ -44,7 +44,7 @@ const cleanVariants = (list) => {
   return rows;
 };
 
-export const saveProduct = async (req, res) => {
+export const saveProduct = async (req, res, id) => {
   try {
     const {
       name,
