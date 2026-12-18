@@ -116,241 +116,150 @@ export default function AddProduct() {
     }
   };
 
+  const fieldClass = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100";
+
   return (
-    <div className="max-w-3xl mx-auto p-6">
+    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <header className="mb-6">
+          <p className="mb-1 text-sm font-medium text-slate-500">Catalog management</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950">Add New Product</h1>
+          <p className="mt-2 text-sm text-slate-500">Create a product, add images, and configure inventory.</p>
+        </header>
 
-      <h1 className="text-2xl font-bold mb-6">
-        Add New Product
-      </h1>
+        <form onSubmit={handleSubmit} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="space-y-8 p-5 sm:p-8">
+            <section className="space-y-5">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Basic information</h2>
+                <p className="mt-1 text-sm text-slate-500">The main details used across the store.</p>
+              </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Product Name</label>
+                  <input name="name" value={formData.name} onChange={handleChange} required placeholder="e.g. Classic Cotton Tee" className={fieldClass} />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Product Slug</label>
+                  <input name="slug" value={formData.slug} onChange={handleChange} required placeholder="classic-cotton-tee" className={fieldClass} />
+                </div>
+              </div>
 
-        <div>
-          <label className="block mb-2">
-            Product Name
-          </label>
+              <div>
+                <label className="text-sm font-medium text-slate-700">Description</label>
+                <textarea name="description" value={formData.description} onChange={handleChange} rows={5} placeholder="Describe the product, materials, fit, and key features..." className={`${fieldClass} resize-y`} />
+              </div>
 
-          <input
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            className="w-full border rounded-lg p-3"
-          />
-        </div>
+              <div className="grid gap-5 sm:grid-cols-3">
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Gender</label>
+                  <select name="gender" value={formData.gender} onChange={handleChange} className={fieldClass}>
+                    <option value="women">Women</option>
+                    <option value="men">Men</option>
+                    <option value="unisex">Unisex</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Price</label>
+                  <input type="number" name="price" value={formData.price} onChange={handleChange} min="0" step="0.01" required placeholder="0.00" className={fieldClass} />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Stock</label>
+                  <input type="number" name="stock" value={formData.stock} onChange={handleChange} min="0" className={fieldClass} />
+                </div>
+              </div>
 
-        <div>
-          <label className="block mb-2">
-            Product Slug
-          </label>
+              <div>
+                <label className="text-sm font-medium text-slate-700">Category Name</label>
+                <select name="categoryName" required value={formData.categoryName} onChange={handleChange} className={fieldClass}>
+                  <option value="" disabled>Select a category</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.name}>{category.name}</option>
+                  ))}
+                </select>
+              </div>
+            </section>
 
-          <input
-            name="slug"
-            value={formData.slug}
-            onChange={handleChange}
-            required
-            className="w-full border rounded-lg p-3"
-          />
-        </div>
+            <div className="border-t border-slate-100" />
 
-        <div>
-          <label className="block mb-2">
-            Description
-          </label>
+            <fieldset className="space-y-4">
+              <legend className="text-base font-semibold text-slate-900">Product images</legend>
+              <p className="text-sm text-slate-500">Upload up to 6 files; the first image will be used as the cover.</p>
 
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            className="w-full border rounded-lg p-3"
-          />
-        </div>
-         
-         <div>
-          <label className="block mb-2">
-           Gender
-          </label>
+              <label className="block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 transition hover:border-slate-400">
+                <span className="mb-2 block text-sm font-medium text-slate-700">Upload images</span>
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setFiles(Array.from(e.target.files).slice(0, 6))} className="block w-full text-sm text-slate-500 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-slate-700" />
+              </label>
 
-          <select
-            name="gender"
-            value={formData.gender}
-            onChange={handleChange}
-            className="w-full border rounded-lg p-3"
-          >
-            <option value="women">Women</option>
-            <option value="men">Men</option>
-            <option value="unisex">Unisex</option>
-          </select>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input type="url" value={urlInput} onChange={(e) => setUrlInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addUrl(); } }} placeholder="Or paste an image URL" aria-label="Image URL" className={`${fieldClass} mt-0 flex-1`} />
+                <button type="button" onClick={addUrl} className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Add URL</button>
+              </div>
 
-          <div>
-            <label className="block mb-2">
-              Price
-            </label>
+              {(previews.length > 0 || urls.length > 0) && (
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {previews.map((src) => (
+                    <Image key={src} src={src} width={96} height={96} alt="Upload preview" className="h-24 w-24 rounded-xl border border-slate-200 object-cover" />
+                  ))}
+                  {urls.map((url) => (
+                    <div key={url} className="relative">
+                      <Image src={url} width={96} height={96} alt="Linked preview" className="h-24 w-24 rounded-xl border border-slate-200 object-cover" />
+                      <button type="button" onClick={() => setUrls(urls.filter((u) => u !== url))} className="absolute -right-2 -top-2 rounded-full border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-red-600 shadow-sm">Remove</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </fieldset>
 
-            <input
-              type="number"
-              name="price"
-              value={formData.price}
-              onChange={handleChange}
-              min="0"
-              step="0.01"
-              required
-              className="w-full border rounded-lg p-3"
-            />
+            <div className="border-t border-slate-100" />
+
+            <fieldset className="space-y-4">
+              <legend className="text-base font-semibold text-slate-900">Variants</legend>
+              <p className="text-sm text-slate-500">Add one row for each color and size combination.</p>
+
+              <div className="space-y-3">
+                {variants.map((variant, index) => (
+                  <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-5">
+                    {[
+                      ["color", "Color", "text"],
+                      ["size", "Size", "text"],
+                      ["stock", "Stock", "number"],
+                      ["price", "Price (optional)", "number"],
+                    ].map(([key, label, type]) => (
+                      <label key={key} className="text-sm font-medium text-slate-700">
+                        {label}
+                        <input type={type} min={type === "number" ? "0" : undefined} step={key === "price" ? "0.01" : undefined} required={key === "color" || key === "size"} value={variant[key]} onChange={(e) => updateVariant(index, key, e.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100" />
+                      </label>
+                    ))}
+                    <button type="button" onClick={() => setVariants(variants.filter((_, i) => i !== index))} className="self-end rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">Remove</button>
+                  </div>
+                ))}
+              </div>
+
+              <button type="button" onClick={addVariant} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">+ Add variant</button>
+              {variants.length > 0 && <p className="text-sm text-slate-500">Variant stock values will be added to the total product stock.</p>}
+            </fieldset>
+
+            <div className="border-t border-slate-100" />
+
+            <div>
+              <label className="text-sm font-medium text-slate-700">Status</label>
+              <select name="status" value={formData.status} onChange={handleChange} className={fieldClass}>
+                <option value="instock">In Stock</option>
+                <option value="outofstock">Out of Stock</option>
+                <option value="ships_later">Ships Later</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label className="block mb-2">
-              Stock
-            </label>
-
-            <input
-              type="number"
-              name="stock"
-              value={formData.stock}
-              onChange={handleChange}
-              min="0"
-              className="w-full border rounded-lg p-3"
-            />
-          </div>
-
-        </div>
-
-        <div>
-          <label className="block mb-2">
-            Category Name
-          </label>
-
-          <select
-            name="categoryName"
-            required
-            value={formData.categoryName}
-            onChange={handleChange}
-            className="w-full border rounded-lg p-3"
-          >
-            <option value="" disabled>Select a category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.name}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <fieldset className="space-y-3">
-          <legend className="mb-2">Product images (up to 6 uploads; the first is the cover)</legend>
-
-          <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setFiles(Array.from(e.target.files).slice(0, 6))}
-            className="w-full border rounded-lg p-3"
-          />
-
-          <div className="flex gap-2">
-            <input
-              type="url"
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addUrl();
-                }
-              }}
-              placeholder="Or paste an image URL"
-              aria-label="Image URL"
-              className="flex-1 min-w-0 border rounded-lg p-3"
-            />
-            <button type="button" onClick={addUrl} className="border rounded-lg px-4">
-              Add URL
+          <div className="flex items-center justify-end border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-8">
+            <button type="submit" disabled={loading} className="min-w-36 rounded-xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+              {loading ? "Saving..." : "Add Product"}
             </button>
           </div>
-
-          <div className="flex flex-wrap gap-3">
-            {previews.map((src) => (
-              <Image key={src} src={src} alt="Upload preview" className="w-20 h-20 object-cover rounded" />
-            ))}
-            {urls.map((url) => (
-              <div key={url} className="text-center">
-                <Image src={url} alt="Linked preview" className="w-20 h-20 object-cover rounded" />
-                <button type="button" onClick={() => setUrls(urls.filter((u) => u !== url))} className="text-sm text-red-600">
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="space-y-3">
-          <legend className="mb-2">Variants (one row for each color and size)</legend>
-
-          {variants.map((variant, index) => (
-            <div key={index} className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {[
-                ["color", "Color", "text"],
-                ["size", "Size", "text"],
-                ["stock", "Stock", "number"],
-                ["price", "Price (optional)", "number"],
-              ].map(([key, label, type]) => (
-                <label key={key} className="text-sm">
-                  {label}
-                  <input
-                    type={type}
-                    min={type === "number" ? "0" : undefined}
-                    step={key === "price" ? "0.01" : undefined}
-                    required={key === "color" || key === "size"}
-                    value={variant[key]}
-                    onChange={(e) => updateVariant(index, key, e.target.value)}
-                    className="w-full border rounded-lg p-2"
-                  />
-                </label>
-              ))}
-              <button
-                type="button"
-                onClick={() => setVariants(variants.filter((_, i) => i !== index))}
-                className="self-end p-2 text-red-600"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-
-          <button type="button" onClick={addVariant} className="border rounded-lg px-4 py-2">
-            Add variant
-          </button>
-          {variants.length > 0 && <p className="text-sm">Total stock will be added up from the variants.</p>}
-        </fieldset>
-
-        <div>
-          <label className="block mb-2">
-            Status
-          </label>
-
-          <select
-            name="status"
-            value={formData.status}
-            onChange={handleChange}
-            className="w-full border rounded-lg p-3"
-          >
-            <option value="instock">In Stock</option>
-            <option value="outofstock">Out of Stock</option>
-            <option value="ships_later">Ships Later</option>
-          </select>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-black text-white px-6 py-3 rounded-lg disabled:opacity-50"
-        >
-          {loading ? "Saving..." : "Add Product"}
-        </button>
-
-      </form>
-    </div>
+        </form>
+      </div>
+    </main>
   );
 }

@@ -15,10 +15,10 @@ function Stat({ icon: Icon, label, value, hint }) {
           <Icon size={20} />
         </span>
       </div>
-      <p className="mt-4 font-serif text-3xl sm:text-4xl">
+      <p className="mt-4 font-serif text-4xl sm:text-4xl">
         {value ?? <span className="inline-block h-9 w-16 animate-pulse rounded bg-cream-200 align-middle" />}
       </p>
-      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
+      {hint && <p className="mt-1 text-md text-ink-400">{hint}</p>}
     </div>
   );
 }

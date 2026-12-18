@@ -135,75 +135,105 @@ export default function CreateCategoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-8">
-          <p className="text-sm font-medium text-indigo-600">Administration</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Categories</h1>
-          <p className="mt-2 text-sm text-slate-600">Create and manage the categories shown in your store.</p>
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#eef2ff_0,_#f8fafc_38%,_#f1f5f9_100%)] px-4 py-8 text-slate-900 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="h-px w-8 bg-indigo-500" />
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-indigo-600">Administration</p>
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Categories</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+              Create and manage the categories shown throughout your store.
+            </p>
+          </div>
+          <div className="w-fit rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm backdrop-blur">
+            {categories.length} {categories.length === 1 ? "category" : "categories"}
+          </div>
         </header>
 
         {status && (
-          <p role="status" className={`mb-4 text-sm ${status.ok ? "text-green-700" : "text-red-700"}`}>
+          <div
+            role="status"
+            className={`mb-6 flex items-center rounded-xl border px-4 py-3 text-sm font-medium shadow-sm ${
+              status.ok
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-red-200 bg-red-50 text-red-700"
+            }`}
+          >
+            <span className={`mr-3 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${status.ok ? "bg-emerald-200" : "bg-red-200"}`}>
+              {status.ok ? "✓" : "!"}
+            </span>
             {status.text}
-          </p>
+          </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-          <form onSubmit={handleSubmit} className="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div>
-              <h2 className="text-lg font-semibold">Add a category</h2>
-              <p className="mt-1 text-sm text-slate-500">Choose a name for your new category.</p>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.42fr)]">
+          <form onSubmit={handleSubmit} className="group h-fit rounded-2xl border border-white bg-white p-5 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.25)] sm:p-6">
+            <div className="mb-6 flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-xl font-light text-white shadow-lg shadow-indigo-200">+</div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-950">Add a category</h2>
+                <p className="mt-1 text-sm text-slate-500">Choose a name for your new category.</p>
+              </div>
             </div>
 
             <div>
-              <label htmlFor="name" className="mb-1.5 block text-sm font-medium">Name</label>
+              <label htmlFor="name" className="mb-2 block text-sm font-semibold text-slate-700">Category name</label>
               <input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Electronics"
+                placeholder="e.g. Electronics"
                 required
-                className="w-full rounded-md border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100"
               />
-              <p className="mt-2 text-sm text-slate-500">
-                URL: <span className="font-mono">/category/{slug || "your-category"}</span>
-              </p>
+              <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Store URL</p>
+                <p className="mt-1 truncate font-mono text-sm text-slate-600">/category/{slug || "your-category"}</p>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-md bg-indigo-600 px-4 py-2.5 font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-60"
             >
-              {loading ? "Creating..." : "Create category"}
+              {loading ? "Creating category..." : "Create category"}
             </button>
           </form>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+          <section className="overflow-hidden rounded-2xl border border-white bg-white shadow-[0_16px_40px_-20px_rgba(15,23,42,0.25)]">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5 sm:px-6">
               <div>
-                <h2 className="text-lg font-semibold">All categories</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  {categories.length} {categories.length === 1 ? "category" : "categories"}
-                </p>
+                <h2 className="text-lg font-bold text-slate-950">All categories</h2>
+                <p className="mt-1 text-sm text-slate-500">Manage your existing categories</p>
               </div>
               <button
                 type="button"
                 onClick={loadCategories}
                 disabled={categoriesLoading}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Refresh
+                <span className="text-base leading-none">↻</span>
+                <span className="hidden sm:inline">Refresh</span>
               </button>
             </div>
 
             {categoriesLoading ? (
-              <p className="px-6 py-8 text-sm text-slate-500">Loading categories...</p>
+              <div className="flex items-center gap-3 px-6 py-10 text-sm text-slate-500">
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" />
+                Loading categories...
+              </div>
             ) : categoriesError ? (
-              <p role="alert" className="px-6 py-8 text-sm text-red-700">{categoriesError}</p>
+              <p role="alert" className="m-5 rounded-xl border border-red-100 bg-red-50 px-4 py-5 text-sm text-red-700">{categoriesError}</p>
             ) : categories.length === 0 ? (
-              <p className="px-6 py-8 text-sm text-slate-500">No categories yet. Add one to get started.</p>
+              <div className="px-6 py-12 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-400">•</div>
+                <p className="mt-3 text-sm font-semibold text-slate-700">No categories yet</p>
+                <p className="mt-1 text-sm text-slate-500">Add your first category using the form.</p>
+              </div>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {categories.map((category, index) => {
@@ -213,27 +243,27 @@ export default function CreateCategoryPage() {
                   return (
                     <li
                       key={categoryId ?? category.slug ?? index}
-                      className="flex items-center justify-between gap-4 px-6 py-4"
+                      className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-slate-50/70 sm:px-6"
                     >
                       {isEditing ? (
-                        <form onSubmit={(e) => handleEdit(e, categoryId)} className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+                        <form onSubmit={(e) => handleEdit(e, categoryId)} className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end">
                           <div className="min-w-0 flex-1">
-                            <label htmlFor={`edit-${categoryId}`} className="sr-only">Category name</label>
+                            <label htmlFor={`edit-${categoryId}`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Category name</label>
                             <input
                               id={`edit-${categoryId}`}
                               value={editingName}
                               onChange={(e) => setEditingName(e.target.value)}
                               required
                               autoFocus
-                              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                              className="w-full rounded-lg border border-indigo-300 bg-white px-3 py-2.5 text-sm outline-none ring-indigo-100 focus:ring-4"
                             />
-                            <p className="mt-1 truncate text-xs text-slate-500">/category/{editingSlug || "your-category"}</p>
+                            <p className="mt-1.5 truncate font-mono text-xs text-slate-400">/category/{editingSlug || "your-category"}</p>
                           </div>
                           <div className="flex shrink-0 gap-2">
                             <button
                               type="submit"
                               disabled={editingLoading}
-                              className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                              className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
                             >
                               {editingLoading ? "Saving..." : "Save"}
                             </button>
@@ -241,7 +271,7 @@ export default function CreateCategoryPage() {
                               type="button"
                               onClick={cancelEditing}
                               disabled={editingLoading}
-                              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-white hover:text-slate-900 disabled:opacity-60"
                             >
                               Cancel
                             </button>
@@ -249,20 +279,25 @@ export default function CreateCategoryPage() {
                         </form>
                       ) : (
                         <>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-slate-900">{category.name || "Unnamed category"}</p>
-                            {category.slug && (
-                              <p className="mt-1 truncate text-sm text-slate-500">/category/{category.slug}</p>
-                            )}
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-600">
+                              {(category.name || "C").charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-bold text-slate-900">{category.name || "Unnamed category"}</p>
+                              {category.slug && (
+                                <p className="mt-1 truncate font-mono text-xs text-slate-400">/category/{category.slug}</p>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-3">
+                          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                             {categoryId != null && (
-                              <span className="text-xs text-slate-400">ID: {categoryId}</span>
+                              <span className="hidden rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-500 md:inline">ID {categoryId}</span>
                             )}
                             <button
                               type="button"
                               onClick={() => startEditing(category)}
-                              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"
                             >
                               Edit
                             </button>
