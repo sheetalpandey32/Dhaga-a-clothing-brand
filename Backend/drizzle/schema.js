@@ -18,6 +18,14 @@ export const genderEnum = pgEnum("gender", [
   "unisex",
 ]);
 
+export const orderStatusEnum = pgEnum("order_status", [
+  "pending",
+  "confirmed",
+  "shipped",
+  "delivered",
+  "cancelled",
+]);
+
 export const providerEnum = pgEnum("provider", [
   "google",
 ]);
@@ -242,3 +250,47 @@ export const productCollections = pgTable(
     }),
   ]
 );
+ 
+// orders table
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
+
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+
+  status: orderStatusEnum("status").notNull().default("pending"),
+
+  total: numeric("total", { precision: 10, scale: 2 }).notNull(),
+
+  paymentMethod: varchar("payment_method", { length: 20 }).notNull().default("cod"),
+
+  shippingName: varchar("shipping_name", { length: 100 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  address: text("address").notNull(),
+  note: text("note"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ORDER ITEMS (name, price and image are copied so old orders never change)
+export const orderItems = pgTable("order_items", {
+  id: serial("id").primaryKey(),
+
+  orderId: integer("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+
+  productId: integer("product_id").references(() => products.id, { onDelete: "set null" }),
+  variantId: integer("variant_id").references(() => productVariants.id, { onDelete: "set null" }),
+
+  name: varchar("name", { length: 255 }).notNull(),
+  color: varchar("color", { length: 50 }),
+  size: varchar("size", { length: 30 }),
+  imageUrl: text("image_url"),
+
+  unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
+  quantity: integer("quantity").notNull(),
+
+  // true when this item took stock, so cancelling gives it back
+  restock: boolean("restock").notNull().default(false),
+});
