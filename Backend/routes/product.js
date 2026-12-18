@@ -7,6 +7,7 @@ const router = express.Router();
 
 // Public routes
 router.get('/', productController.getAllProducts);
+router.get('/admin/all', protect, restrictTo('admin'), productController.getAdminProducts);
 router.get('/:id', productController.getProductById);
 
 // Admin-only routes
@@ -21,7 +22,7 @@ router.post(
   uploadImage,
   productController.createProduct
 );
-router.put('/:id', protect, restrictTo('admin'), productController.updateProduct);
+router.put('/:id', protect, restrictTo('admin'),uploadImage, productController.updateProduct);
 router.delete('/:id', protect, restrictTo('admin'), productController.deleteProduct);
 
 

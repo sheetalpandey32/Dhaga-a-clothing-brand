@@ -44,7 +44,7 @@ const cleanVariants = (list) => {
   return rows;
 };
 
-export const createProduct = async (req, res) => {
+export const saveProduct = async (req, res) => {
   try {
     const {
       name,
@@ -108,12 +108,12 @@ export const createProduct = async (req, res) => {
       return res.status(400).json({ message: "Invalid gender" });
     }
 
-     const images = [...(req.files ?? []).map((file) => `/upload/${file.filename}`), ...urlList];
+    const uploaded = (req.files ?? []).map((file) => `/upload/${file.filename}`);
+     
+     const images = id ? [...urlList, ...uploaded] : [...uploaded, ...urlList];
     
      const newProduct = await db.transaction(async (tx) => {
-      const [product] = await tx   
-        .insert(products)
-        .values({
+       const values = {
           name,
           slug,
           description,
@@ -125,8 +125,17 @@ export const createProduct = async (req, res) => {
           categoryName: cleanCategoryName,
           imageUrl: images[0] ?? null,
           status: status ?? "instock",
-        })
-        .returning();
+      };
+      const [product] = id
+        ? await tx.update(products).set({ ...values, updatedAt: new Date() }).where(eq(products.id, id)).returning()
+        : await tx.insert(products).values(values).returning();
+
+      if (!product) return null;
+
+      if (id) {
+        await tx.delete(productImages).where(eq(productImages.productId, id));
+        await tx.delete(productVariants).where(eq(productVariants.productId, id));
+      }
 
       if (images.length) {
         await tx.insert(productImages).values(
@@ -143,13 +152,18 @@ export const createProduct = async (req, res) => {
       return product;
     });
 
-    return res.status(201).json({
-      message: "Product created successfully",
+   if (!newProduct) return res.status(404).json({ message: "Product not found" });
+
+    return res.status(id ? 200 : 201).json({
+      message: `Product ${id ? "updated" : "created"} successfully`,
       product: newProduct,
     });
   } catch (error) {
-    console.error("Create product error:", error);
-    return res.status(500).json({ message: "Failed to create product" });
+    console.error("Save product error:", error);
+    if ((error.cause?.code ?? error.code) === "23505") {
+      return res.status(400).json({ message: "That slug is already used by another product" });
+    }
+    return res.status(500).json({ message: "Failed to save product" });
   }
 };
 // Get all products
@@ -226,43 +240,25 @@ export const getProductById = async (req, res) => {
   }
 };
 
+export const createProduct = (req,res) => saveProduct(req,res);
+
 // Update product
-export const updateProduct = async (req, res) => {
+export const updateProduct = (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+  return saveProduct(req, res, id);
+};
+
+// Admin list: every status, so hidden products can still be edited
+export const getAdminProducts = async (req, res) => {
   try {
-    const id = Number(req.params.id);
-
-    if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid product ID",
-      });
-    }
-
-    const [updatedProduct] = await db
-      .update(products)
-      .set({
-        ...req.body,
-        updatedAt: new Date(),
-      })
-      .where(eq(products.id, id))
-      .returning();
-
-    if (!updatedProduct) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
-
-    return res.status(200).json({
-      message: "Product updated successfully",
-      product: updatedProduct,
-    });
-
+    const all = await db.select().from(products).orderBy(products.id);
+    return res.status(200).json({ products: all });
   } catch (error) {
     console.error(error);
-
-    return res.status(500).json({
-      message: "Failed to update product",
-    });
+    return res.status(500).json({ message: "Failed to fetch products" });
   }
 };
 
