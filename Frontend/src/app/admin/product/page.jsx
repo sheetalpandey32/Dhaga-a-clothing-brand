@@ -17,7 +17,7 @@ export default function ProductsPage() {
     const loadProducts = async () => {
       try {
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/product`,
+          `${process.env.NEXT_PUBLIC_API_URL}/product/admin/all`,
           { withCredentials: true }
         );
 
