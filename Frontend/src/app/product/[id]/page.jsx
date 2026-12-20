@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import api, { getImageUrl, getErrorMessage } from "@/src/services/api";
+import { addToCart } from "@/src/hooks/useCart.js";
 
 const STATUS = { instock: "In stock", outofstock: "Out of stock", ships_later: "Ships later" };
 const message = "mx-auto max-w-6xl p-10 text-center";
@@ -29,6 +30,7 @@ function ProductDetail({ id }) {
   const [image, setImage] = useState(null);
   const [color, setColor] = useState(null);
   const [size, setSize] = useState(null);
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     api
@@ -57,6 +59,24 @@ function ProductDetail({ id }) {
   const price = selected?.price ?? product.price;
   const stock = selected ? selected.stock : product.stock;
   const soldOut = product.status === "outofstock" || (product.status === "instock" && stock === 0);
+
+  const needsSize = variants.length > 0 && !selected;
+  const canBuy = !soldOut && !needsSize;
+
+  const handleAddToCart = () => {
+    addToCart({
+      productId: product.id,
+      variantId: selected?.id ?? null,
+      name: product.name,
+      imageUrl: gallery[0] ?? null,
+      price: Number(price),
+      color: selected?.color ?? null,
+      size: selected?.size ?? null,
+      // only in-stock items are limited by stock
+      max: product.status === "instock" ? stock : 10,
+    });
+    setAdded(true);
+  };
 
   const option = (active) =>
     `rounded-lg border px-4 py-2 disabled:opacity-40 disabled:line-through ${
@@ -127,7 +147,10 @@ function ProductDetail({ id }) {
                   type="button"
                   aria-pressed={v.size === size}
                   disabled={product.status !== "ships_later" && v.stock === 0}
-                  onClick={() => setSize(v.size)}
+                  onClick={() => {
+                    setSize(v.size);
+                    setAdded(false);
+                  }}
                   className={option(v.size === size)}
                 >
                   {v.size}
@@ -141,6 +164,22 @@ function ProductDetail({ id }) {
           {soldOut ? "Out of stock" : STATUS[product.status]}
           {selected && !soldOut && product.status === "instock" && ` (${selected.stock} left)`}
         </p>
+
+        <div>
+          <button
+            type="button"
+            disabled={!canBuy}
+            onClick={handleAddToCart}
+            className="btn-primary disabled:opacity-50"
+          >
+            {soldOut ? "Out of stock" : needsSize ? "Choose a size" : "Add to cart"}
+          </button>
+          {added && (
+            <p className="mt-2 text-sm">
+              Added to your cart. <Link href="/cart" className="underline">View cart</Link>
+            </p>
+          )}
+        </div>
 
         {product.description && (
           <div>

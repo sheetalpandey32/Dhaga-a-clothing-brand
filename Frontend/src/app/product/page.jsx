@@ -12,7 +12,7 @@ export default function Products() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get(
+        const response = await api.get(
           `${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
         );
 
@@ -35,7 +35,7 @@ export default function Products() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
         {products.map((product) => (
-          <Link key={product.id} href={`/product/${product.slug}`} className="block">
+          <Link key={product.id} href={`/product/${product.id}`} className="block">
 
             {getImageUrl(product.imageUrl) && (
               <Image

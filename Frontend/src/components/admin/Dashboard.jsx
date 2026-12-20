@@ -38,7 +38,7 @@ export default function AdminDashboard() {
 
         if (cancelled) return;
         setStats({
-          products: p.data.pagination?.total ?? 0,
+          products: p.data.products.length ?? 0,
           categories: Array.isArray(c.data) ? c.data.length : 0,
           recent: p.data.data ?? [],
         });

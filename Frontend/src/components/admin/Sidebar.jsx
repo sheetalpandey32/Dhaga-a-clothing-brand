@@ -7,7 +7,7 @@ import { FiBox, FiExternalLink, FiGrid, FiLayers, FiShoppingBag, FiUsers } from 
 const ITEMS = [
   { label: "Dashboard", href: "/admin", icon: FiGrid },
   { label: "Products", href: "/admin/product", icon: FiBox },
-  { label: "Categories", href: "/admin/category", icon: FiLayers },
+  { label: "Categories", href: "/admin/category", icon: FiLayers, },
   { label: "Orders", href: "/admin/orders", icon: FiShoppingBag },
   { label: "Users", href: "/admin/users", icon: FiUsers, soon: true },
 ];
@@ -27,7 +27,7 @@ export default function Sidebar({ onNavigate }) {
       </div>
 
       <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="px-3 pb-2 text-[15px] font-semibold uppercase tracking-[0.2em] text-cream-300/50">Manage</p>
+        <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-cream-300/50">Manage</p>
         <ul className="space-y-1">
           {ITEMS.map(({ label, href, icon: Icon, soon }) => {
             const active = pathname === href;
@@ -56,7 +56,7 @@ export default function Sidebar({ onNavigate }) {
       </nav>
 
       <div className="border-t border-cream-50/10 p-3">
-        <Link href="/" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-md text-cream-200 transition hover:bg-cream-50/10">
+        <Link href="/" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-cream-200 transition hover:bg-cream-50/10">
           <FiExternalLink size={17} /> View storefront
         </Link>
       </div>

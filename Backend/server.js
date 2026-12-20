@@ -37,7 +37,7 @@ app.use(arcjetMiddleware);
 app.use('/api/user', authRoutes);
 app.use('/api/category', categoryRoutes);
 app.use('/api/product', productRoutes);
-app.use('api/order', orderRoutes);
+app.use('/api/order', orderRoutes);
 
 
 app.use((err, req, res, next) => {
@@ -58,6 +58,17 @@ const shutdown = (signal) => {
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(1), 10_000).unref();
 };
+// Arcjet keeps an HTTP/2 connection open. When the network drops it, Node raises an
+// 'error' event nobody listens to, which would stop the whole API. Ignore only that case.
+process.on('uncaughtException', (error) => {
+  if (error?.code === 'ECONNRESET') {
+    console.warn('Network connection was reset (Arcjet or another service). The API keeps running.');
+    return;
+  }
+  console.error(error);
+  process.exit(1);
+});
+
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 

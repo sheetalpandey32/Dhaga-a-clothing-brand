@@ -79,7 +79,7 @@ export default function Home() {
 
 	return (
 		<main className="bg-cream-100 text-ink-900">
-			<div className="bg-brand-800 px-5 py-3 text-center text-[11px] uppercase tracking-[.16em] text-cream-100 sm:text-xs">
+			<div className="bg-brand-800 px-6 py-4 text-center text-[15px] uppercase tracking-[.16em] text-cream-100 sm:text-md">
 				Free delivery in Nepal on orders over Rs. 5,000
 			</div>
 
@@ -202,7 +202,7 @@ export default function Home() {
 							const imageSrc = getImageSrc(product.imageUrl);
 							return (
 								<article className="group" key={product.id}>
-									<Link href={`/product/${product.slug}`} className="block">
+									<Link href={`/product/${product.id}`} className="block">
 									<div className="relative h-58 overflow-hidden bg-[#e8e4da] min-[420px]:h-73 md:h-95">
 										{imageSrc ? (
 											<Image
@@ -217,7 +217,7 @@ export default function Home() {
 											<div className="h-full w-full bg-[#e8e4da]" />
 										)}
 										{product.tag && (
-											<span className="absolute left-4 top-4 bg-cream-100 px-2.5 py-2 text-[9px] uppercase tracking-widest">
+											<span className="absolute left-4 top-4 bg-cream-100 px-2.5 py-2 text-[14px] uppercase tracking-widest">
 												{product.tag}
 											</span>
 										)}
@@ -225,7 +225,7 @@ export default function Home() {
 									<div className="flex justify-between gap-3 pt-4">
 										<div>
 											<h3 className="mb-1.5 mt-0 text-[13px] font-medium">{product.name}</h3>
-											<p className="m-0 text-[11px] text-[#85857c]">
+											<p className="m-0 text-[15px] text-[#85857c]">
 												{product.gender ? `${product.gender} · ` : ""}{product.categoryName}
 											</p>
 										</div>

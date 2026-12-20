@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FiChevronDown, FiGrid, FiLogOut, FiMenu, FiSearch, FiShoppingCart, FiUser, FiX } from "react-icons/fi";
 import { useAuth } from "@/src/hooks/useAuth.js";
+import {useCart} from "../hooks/useCart.js";
 
 const NAV_LINKS = [
   { label: "Shop", href: "/#collection" },
@@ -117,6 +118,7 @@ function MenuLink({ href, icon: Icon, children, onClick }) {
 
 export default function Navbar() {
   const { user, loading, isAdmin, logout } = useAuth();
+  const { count } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -196,9 +198,14 @@ export default function Navbar() {
           <Link
             href="/cart"
             aria-label="Cart"
-            className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-brand-800"
+            className="relative grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-brand-800"
           >
             <FiShoppingCart size={22} />
+            {count > 0 && (
+              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-brand-800 px-1 text-[11px] text-cream-50">
+                {count}
+              </span>
+            )}
           </Link>
           {loading ? (
             <span className="h-10 w-24 animate-pulse rounded-full bg-cream-200" aria-hidden="true" />
