@@ -32,9 +32,14 @@ export const errorHandler = (err, req, res, _next) => {
     message = 'Malformed JSON body';
   }
 
+  const where = `${req.method} ${req.originalUrl}`;
   if (status >= 500) {
-    console.error(`[${req.method} ${req.originalUrl}]`, err);
+    // Real server failure: full details so it can be debugged.
+    console.error(`❌ ${status} ${where}\n`, err);
     if (env.isProd) message = 'Something went wrong. Please try again later.';
+  } else {
+    // Expected client error (not logged in, validation, not found...): one line, no stack.
+    console.warn(`⚠️  ${status} ${where} - ${message}`);
   }
 
   res.status(status).json({

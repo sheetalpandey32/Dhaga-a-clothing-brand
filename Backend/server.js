@@ -39,12 +39,6 @@ app.use('/api/category', categoryRoutes);
 app.use('/api/product', productRoutes);
 app.use('/api/order', orderRoutes);
 
-
-app.use((err, req, res, next) => {
-  console.error('ERROR:', err);
-  res.status(err.statusCode || 500).json({ message: err.message });
-});
-
 app.use(notFound);
 app.use(errorHandler);
 
