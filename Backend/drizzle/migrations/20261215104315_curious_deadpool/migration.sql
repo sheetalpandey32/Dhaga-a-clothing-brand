@@ -1,4 +1,4 @@
-CREATE TYPE "gender" AS ENUM('men', 'women');--> statement-breakpoint
+CREATE TYPE "gender" AS ENUM('men', 'women', 'unisex');--> statement-breakpoint
 ALTER TABLE "product_variants" ADD COLUMN "price" numeric(10,2);--> statement-breakpoint
 ALTER TABLE "products" ADD COLUMN "gender" "gender" DEFAULT 'unisex'::"gender" NOT NULL;--> statement-breakpoint
 ALTER TABLE "product_images" DROP COLUMN "created_at";--> statement-breakpoint

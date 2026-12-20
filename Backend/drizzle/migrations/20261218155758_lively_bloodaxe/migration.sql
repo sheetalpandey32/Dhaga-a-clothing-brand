@@ -1,5 +1,5 @@
 CREATE TYPE "order_status" AS ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled');--> statement-breakpoint
-ALTER TYPE "gender" ADD VALUE 'unisex';--> statement-breakpoint
+ALTER TYPE "gender" ADD VALUE IF NOT EXISTS 'unisex';--> statement-breakpoint
 CREATE TABLE "order_items" (
 	"id" serial PRIMARY KEY,
 	"order_id" integer NOT NULL,
