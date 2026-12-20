@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
-import { removeFromCart, setQuantity, useCart } from "@/src/hooks/useCart";
-import { getImageUrl } from "@/src/services/api";
+import { removeFromCart, setQuantity, useCart } from "@/src/hooks/useCart.js";
+import { getImageUrl } from "@/src/services/api.js";
 
 export default function CartPage() {
   const { items, total } = useCart();

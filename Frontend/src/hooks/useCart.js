@@ -67,7 +67,7 @@ export const removeFromCart = (item) => save(items.filter((i) => !same(i, item))
 
 export const clearCart = () => save(EMPTY);
 
-export default function useCart() {
+export function useCart() {
   const list = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
   return {
     items: list,
