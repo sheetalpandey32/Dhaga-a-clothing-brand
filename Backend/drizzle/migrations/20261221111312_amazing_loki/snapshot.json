@@ -1,0 +1,44 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "aa9648f5-dd6b-4d90-a57c-5b72e62b4673",
+  "prevIds": [
+    "f5447079-8fb8-4576-a2a0-92555925dfcf"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "products"
+      ],
+      "writes": [
+        "s|fk|public.products.products_category_name_categories_name_fkey",
+        "n|fk|public.products.products_category_name_categories_name_fkey",
+        "e|fk|public.products.products_category_name_categories_name_fkey",
+        "n|con|public.products.products_category_name_categories_name_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|tbl|public.categories",
+        "n|sch|public",
+        "n|col|public.products.category_name",
+        "n|col|public.categories.name",
+        "e|uniqueness|public.categories.name"
+      ],
+      "sqlHash": "d46351b9cca0153a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"products\",\"products_category_name_categories_name_fkey\"]",
+      "set": {
+        "onUpdate": "CASCADE"
+      }
+    }
+  ]
+}

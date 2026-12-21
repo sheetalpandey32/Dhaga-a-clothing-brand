@@ -1,0 +1,1 @@
+ALTER TABLE "products" DROP CONSTRAINT "products_category_name_categories_name_fkey", ADD CONSTRAINT "products_category_name_categories_name_fkey" FOREIGN KEY ("category_name") REFERENCES "categories"("name") ON DELETE RESTRICT ON UPDATE CASCADE;
