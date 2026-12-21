@@ -186,10 +186,8 @@ export const saveProduct = async (req, res, id) => {
 // Get all products
 export const getAllProducts = async (req, res) => {
   try {
-    const allProducts = await db
-      .select()
-      .from(products)
-      .where(inArray(products.status, ["instock", "ships_later"]));
+    // every status is listed; the shop labels sold-out items and ordering them is refused
+    const allProducts = await db.select().from(products);
 
       const variantSizes = await db
       .select({ productId: productVariants.productId, size: productVariants.size })
