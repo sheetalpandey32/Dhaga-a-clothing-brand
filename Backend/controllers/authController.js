@@ -142,3 +142,13 @@ export const googleCallback = async (req, res) => {
     return redirectToLogin(res, 'google_failed');
   }
 };
+
+// ---------- admin ----------
+
+export const getAllUsers = async (_req, res, next) => {
+  try {
+    res.status(200).json({ success: true, users: await User.findAll() });
+  } catch (error) {
+    next(error);
+  }
+};

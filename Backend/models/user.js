@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
 import db from '../config/db.js';
@@ -27,6 +27,11 @@ export const User = {
       .values({ name: name.trim(), email: normalizeEmail(email), passwordHash })
       .returning(publicColumns);
     return user;
+  },
+
+  /** Every account, newest first, without password hashes. */
+  async findAll() {
+    return db.select(publicColumns).from(users).orderBy(desc(users.id));
   },
 
   /** Full row, including passwordHash. Internal use only. */

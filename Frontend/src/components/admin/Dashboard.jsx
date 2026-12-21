@@ -25,20 +25,21 @@ function Stat({ icon: Icon, label, value, hint }) {
 
 export default function AdminDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ products: null, categories: null, orders: null, recent: [] });
+  const [stats, setStats] = useState({ products: null, categories: null, orders: null, customers: null, recent: [] });
   const [error, setError] = useState("");
 
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([api.get("/product/admin/all"), api.get("/category"), api.get("/order")])
-      .then(([p, c, o]) => {
+    Promise.all([api.get("/product/admin/all"), api.get("/category"), api.get("/order"), api.get("/user/admin/all")])
+      .then(([p, c, o, u]) => {
 
         if (cancelled) return;
         setStats({
           products: p.data.products.length ?? 0,
           categories: Array.isArray(c.data) ? c.data.length : 0,
           orders: o.data.orders.length ?? 0,
+          customers: u.data.users.filter((x) => x.role === "user").length,
           recent: p.data.products.slice(-5).reverse(),
         });
       })
@@ -66,7 +67,7 @@ export default function AdminDashboard() {
         <Stat icon={FiBox} label="Products" value={stats.products} hint="Live from the catalogue" />
         <Stat icon={FiLayers} label="Categories" value={stats.categories} />
         <Stat icon={FiShoppingBag} label="Orders" value={stats.orders}  />
-        <Stat icon={FiUsers} label="Customers" value="—" hint="Users API coming soon" />
+        <Stat icon={FiUsers} label="Customers" value={stats.customers} hint="Registered accounts, excluding admins" />
       </div>
 
       <section className="card overflow-hidden">
