@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode is switched by a "dark" class on <html> (see ThemeToggle and the script in layout.js) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ───────── Dhaga design tokens ───────── */
 @theme inline {
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
@@ -49,6 +52,12 @@
   --color-ink-700: #3d4a3a;
   --color-ink-900: #24251f;
 
+  /* Theme-aware helpers (values change in .dark below) */
+  --color-surface: #ffffff;      /* cards, inputs, menus */
+  --color-link: #263d32;         /* green text and links */
+  --color-on-brand: #fcfbf8;     /* text on green buttons and panels */
+  --color-sidebar: #1a2a22;      /* admin sidebar */
+
   --shadow-soft: 0 1px 2px rgb(36 37 31 / 0.04), 0 8px 24px -8px rgb(36 37 31 / 0.12);
   --shadow-lift: 0 2px 4px rgb(36 37 31 / 0.04), 0 24px 48px -16px rgb(36 37 31 / 0.22);
 
@@ -65,6 +74,79 @@
   }
 }
 
+
+/* ───────── Dark theme: same token names, new values ───────── */
+.dark {
+  color-scheme: dark;
+
+  --color-surface: #1b1e17;
+  --color-link: #9fc5ae;
+  --color-on-brand: #f4f2ea;
+  --color-sidebar: #0f1914;
+
+  /* green: light tints become deep tints, fills get a bit lighter so they show on dark */
+  --color-brand-50: #16211a;
+  --color-brand-100: #1c2c22;
+  --color-brand-200: #27402f;
+  --color-brand-300: #3a5c48;
+  --color-brand-700: #6a8d75;
+  --color-brand-800: #44654f;
+  --color-brand-900: #51755f;
+
+  --color-clay-50: #2a1b15;
+  --color-clay-100: #3a241b;
+  --color-clay-200: #5a3828;
+  --color-clay-700: #e0a58c;
+
+  /* paper: the scale runs the other way, 50 is the deepest and 400 the lightest */
+  --color-cream-50: #0e100c;
+  --color-cream-100: #141711;
+  --color-cream-200: #1c1f18;
+  --color-cream-300: #2a2e25;
+  --color-cream-400: #3b4034;
+
+  --color-ink-300: #62635b;
+  --color-ink-400: #84857c;
+  --color-ink-500: #a0a198;
+  --color-ink-700: #c9d0c4;
+  --color-ink-900: #ecebe4;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.6);
+
+  /* Tailwind greys used by the admin and legal pages */
+  --color-slate-50: #181b16;
+  --color-slate-100: #1f221b;
+  --color-slate-200: #2a2e25;
+  --color-slate-300: #3a3f34;
+  --color-slate-400: #7d8275;
+  --color-slate-500: #9a9f92;
+  --color-slate-600: #b2b6ab;
+  --color-slate-700: #cdd0c6;
+  --color-slate-900: #eceee6;
+  --color-gray-100: #1f221b;
+  --color-gray-600: #b2b6ab;
+  --color-stone-50: #181b16;
+  --color-stone-100: #1f221b;
+  --color-stone-200: #2a2e25;
+  --color-stone-300: #3a3f34;
+  --color-stone-600: #b2b6ab;
+  --color-stone-700: #cdd0c6;
+  --color-stone-800: #dcded5;
+  --color-stone-900: #eceee6;
+
+  /* status colours (order badges, errors, stock) */
+  --color-red-100: #3b1a1a;  --color-red-500: #f87171;  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;  --color-red-800: #fecaca;
+  --color-yellow-100: #3a2f0f; --color-yellow-800: #fde68a;
+  --color-green-100: #12301d;  --color-green-700: #86efac; --color-green-800: #bbf7d0;
+  --color-blue-100: #14284a;   --color-blue-600: #60a5fa;  --color-blue-800: #bfdbfe;
+  --color-purple-100: #2e1a47; --color-purple-800: #e9d5ff;
+}
+
+/* safety net: anything still using plain white follows the theme */
+.dark .bg-white { background-color: var(--color-surface); }
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -75,7 +157,7 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    @apply bg-brand-800 text-cream-100;
+    @apply bg-brand-800 text-on-brand;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-700;
@@ -100,16 +182,16 @@
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-brand-800 text-cream-50 shadow-soft hover:bg-brand-900 hover:shadow-lift active:scale-[0.99];
+  @apply btn bg-brand-800 text-on-brand shadow-soft hover:bg-brand-900 hover:shadow-lift active:scale-[0.99];
 }
 @utility btn-accent {
   @apply btn bg-clay-500 text-white hover:bg-clay-600 active:scale-[0.99];
 }
 @utility btn-ghost {
-  @apply btn border border-cream-400 bg-white/70 text-ink-900 hover:border-brand-700 hover:bg-white;
+  @apply btn border border-cream-400 bg-surface/70 text-ink-900 hover:border-brand-700 hover:bg-surface;
 }
 @utility card {
-  @apply rounded-3xl border border-cream-300/70 bg-white shadow-soft;
+  @apply rounded-3xl border border-cream-300/70 bg-surface shadow-soft;
 }
 @utility link-underline {
   @apply relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full;

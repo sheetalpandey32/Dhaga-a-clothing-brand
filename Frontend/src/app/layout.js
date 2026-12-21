@@ -5,6 +5,9 @@ import "./globals.css";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/src/components/Footer";
 
+// Runs before the page is painted, so dark mode users never see a white flash.
+const themeScript = `try{var t=localStorage.getItem("dhaga-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -30,7 +33,10 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#263d32",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#263d32" },
+    { media: "(prefers-color-scheme: dark)", color: "#141711" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -39,9 +45,11 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${dmSans.variable} ${playfair.variable} ${bodoni.variable} ${geistMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Providers>
           <Suspense>
             <Navbar />

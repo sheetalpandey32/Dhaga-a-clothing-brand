@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "@/src/components/ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -19,7 +20,7 @@ export function Logo({ className = "" }) {
     <Link
       href="/"
       aria-label="Dhaga home"
-      className={`font-logo text-[32px] gap-40 italic leading-none text-brand-800 ${className}`}
+      className={`font-logo text-[32px] gap-40 italic leading-none text-link ${className}`}
     >
       Dhaga<span className="text-clay-500">.</span>
     </Link>
@@ -58,9 +59,9 @@ function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full border border-cream-400 bg-white/70 py-1 pl-1 pr-3 text-sm font-medium text-ink-900 transition hover:border-brand-700"
+        className="flex items-center gap-2 rounded-full border border-cream-400 bg-surface/70 py-1 pl-1 pr-3 text-sm font-medium text-ink-900 transition hover:border-brand-700"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-800 text-xs font-semibold text-cream-50">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-800 text-xs font-semibold text-on-brand">
           {initials(user.name)}
         </span>
         <span className="hidden max-w-28 truncate sm:inline">{user.name.split(" ")[0]}</span>
@@ -70,7 +71,7 @@ function UserMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-3 w-64 origin-top-right animate-rise overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-lift"
+          className="absolute right-0 top-full z-50 mt-3 w-64 origin-top-right animate-rise overflow-hidden rounded-2xl border border-cream-300 bg-surface shadow-lift"
         >
           <div className="border-b border-cream-200 px-4 py-3">
             <p className="truncate text-sm font-semibold text-ink-900">{user.name}</p>
@@ -177,8 +178,8 @@ export default function Navbar() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className={`link-underline text-lg font-medium tracking-wide transition-colors hover:text-brand-800 ${
-                  pathname === link.href ? "text-brand-800 after:w-full" : "text-ink-700"
+                className={`link-underline text-lg font-medium tracking-wide transition-colors hover:text-link ${
+                  pathname === link.href ? "text-link after:w-full" : "text-ink-700"
                 }`}
               >
                 {link.label}
@@ -191,18 +192,19 @@ export default function Navbar() {
           <Link
             href="/search"
             aria-label="Search"
-            className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-brand-800"
+            className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-link"
           >
             <FiSearch size={22} />
           </Link>
+          <ThemeToggle />
           <Link
             href="/cart"
             aria-label="Cart"
-            className="relative grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-brand-800"
+            className="relative grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-link"
           >
             <FiShoppingCart size={22} />
             {count > 0 && (
-              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-brand-800 px-1 text-[11px] text-cream-50">
+              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-brand-800 px-1 text-[11px] text-on-brand">
                 {count}
               </span>
             )}
@@ -215,7 +217,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="hidden text-base font-medium text-ink-700 transition hover:text-brand-800 sm:inline"
+                className="hidden text-base font-medium text-ink-700 transition hover:text-link sm:inline"
               >
                 Sign in
               </Link>
@@ -282,7 +284,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <div className="mb-2 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-800 text-sm font-semibold text-cream-50">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-800 text-sm font-semibold text-on-brand">
                     {initials(user.name)}
                   </span>
                   <div className="min-w-0">
