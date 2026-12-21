@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import api, { getImageUrl } from "../../services/api";
+import { isSoldOut } from "../../services/stock";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
@@ -52,6 +53,10 @@ export default function Products() {
             <p className="text-gray-600">
               Rs. {product.price}
             </p>
+
+            {isSoldOut(product) && (
+              <p className="text-sm font-semibold text-red-600">Out of stock</p>
+            )}
 
           </Link>
         ))}

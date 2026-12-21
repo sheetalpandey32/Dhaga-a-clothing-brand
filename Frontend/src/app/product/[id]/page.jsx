@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import api, { getImageUrl, getErrorMessage } from "@/src/services/api";
 import { addToCart } from "@/src/hooks/useCart.js";
+import { isSoldOut } from "@/src/services/stock";
 
 const STATUS = { instock: "In stock", outofstock: "Out of stock", ships_later: "Ships later" };
 const message = "mx-auto max-w-6xl p-10 text-center";
@@ -58,7 +59,7 @@ function ProductDetail({ id }) {
   const selected = sizes.find((v) => v.size === size);
   const price = selected?.price ?? product.price;
   const stock = selected ? selected.stock : product.stock;
-  const soldOut = product.status === "outofstock" || (product.status === "instock" && stock === 0);
+  const soldOut = isSoldOut(product, stock);
 
   const needsSize = variants.length > 0 && !selected;
   const canBuy = !soldOut && !needsSize;

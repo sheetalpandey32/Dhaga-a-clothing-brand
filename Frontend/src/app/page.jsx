@@ -4,6 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
+import { FiArrowRight } from "react-icons/fi";
+import { isSoldOut } from "@/src/services/stock";
+
+// how many products the home page shows before "View all"
+const HOME_LIMIT = 6;
 
 const categories = [
 	{ name: "Everyday", subtitle: "Good things, made for every day", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85", number: "01" },
@@ -45,7 +50,7 @@ export default function Home() {
 		const fetchProducts = async () => {
 			try {
 				const res = await axios.get(
-					`${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
+					`${process.env.NEXT_PUBLIC_API_URL}/product`
 				);
 				setProducts(res.data.products || []);
 			} catch (error) {
@@ -198,7 +203,7 @@ export default function Home() {
 							Loading pieces...
 						</div>
 					) : visibleProducts.length ? (
-						visibleProducts.map((product) => {
+						visibleProducts.slice(0, HOME_LIMIT).map((product) => {
 							const imageSrc = getImageSrc(product.imageUrl);
 							return (
 								<article className="group" key={product.id}>
@@ -215,6 +220,11 @@ export default function Home() {
 											/>
 										) : (
 											<div className="h-full w-full bg-[#e8e4da]" />
+										)}
+										{isSoldOut(product) && (
+											<span className="absolute bottom-3 left-3 rounded bg-black/75 px-3 py-1.5 text-xs uppercase tracking-widest text-white">
+												Out of stock
+											</span>
 										)}
 										{product.tag && (
 											<span className="absolute left-4 top-4 bg-cream-100 px-2.5 py-2 text-[14px] uppercase tracking-widest">
@@ -248,6 +258,17 @@ export default function Home() {
 						</div>
 					)}
 				</div>
+
+				{!loading && products.length > HOME_LIMIT && (
+					<div className="mt-10 flex justify-center">
+						<Link href="/product" className="group inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[.14em]">
+							View all products
+							<span className="grid h-12 w-12 place-items-center rounded-full bg-brand-800 text-cream-50 transition group-hover:translate-x-1">
+								<FiArrowRight size={20} aria-hidden="true" />
+							</span>
+						</Link>
+					</div>
+				)}
 			</section>
 
 			<section className="grid min-h-105 grid-cols-1 bg-[#d9e0d4] md:grid-cols-2">
