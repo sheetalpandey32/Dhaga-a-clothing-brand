@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
-import { getImageUrl } from "../../services/api";
+import api, { getImageUrl } from "../../services/api";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
@@ -12,9 +11,7 @@ export default function Products() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await api.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/product?status=instock`
-        );
+        const response = await api.get("/product");
 
         setProducts(response.data.products);
       } catch (error) {

@@ -75,6 +75,13 @@ export const User = {
       let user = await this.findByEmail(email, tx);
       if (user) {
         const { passwordHash: _omit, ...safeUser } = user;
+        // Signup does not verify emails, so someone else may have set this password.
+        // Google proves ownership: replace it. Admins are created by the operator, so keep theirs.
+        const [linkedBefore] = await tx.select().from(oauthAccounts).where(eq(oauthAccounts.userId, user.id)).limit(1);
+        if (!linkedBefore && user.role !== 'admin') {
+          const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), BCRYPT_ROUNDS);
+          await tx.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+        }
         user = safeUser;
       } else {
         // Google-only accounts get an unguessable random password they never see.

@@ -13,10 +13,6 @@ router.get('/:id', productController.getProductById);
 // Admin-only routes
 router.post(
   '/',
-  (req, res, next) => {
-    console.log('Content-Type:', req.headers['content-type']);
-    next();
-  },
   protect,
   restrictTo('admin'),
   uploadImage,

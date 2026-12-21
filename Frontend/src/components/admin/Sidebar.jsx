@@ -9,7 +9,7 @@ const ITEMS = [
   { label: "Products", href: "/admin/product", icon: FiBox },
   { label: "Categories", href: "/admin/category", icon: FiLayers, },
   { label: "Orders", href: "/admin/orders", icon: FiShoppingBag },
-  { label: "Users", href: "/admin/users", icon: FiUsers, soon: true },
+  { label: "Users", href: "/admin/users", icon: FiUsers, },
 ];
 
 export default function Sidebar({ onNavigate }) {
@@ -31,7 +31,7 @@ export default function Sidebar({ onNavigate }) {
         <ul className="space-y-1">
           {ITEMS.map(({ label, href, icon: Icon, soon }) => {
             const active = pathname === href;
-            const base = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition";
+            const base = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-md font-medium transition";
             return (
               <li key={href}>
                 {soon ? (

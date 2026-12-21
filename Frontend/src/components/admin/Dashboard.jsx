@@ -25,22 +25,21 @@ function Stat({ icon: Icon, label, value, hint }) {
 
 export default function AdminDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ products: null, categories: null, recent: [] });
+  const [stats, setStats] = useState({ products: null, categories: null, orders: null, recent: [] });
   const [error, setError] = useState("");
 
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([api.get("/product", { params: { limit: 5 } }), api.get("/category")])
-      .then(([p, c]) => {
-        console.log(" Product api response: " ,p.data); 
-        console.log(" Category api response: " ,c.data); 
+    Promise.all([api.get("/product/admin/all"), api.get("/category"), api.get("/order")])
+      .then(([p, c, o]) => {
 
         if (cancelled) return;
         setStats({
           products: p.data.products.length ?? 0,
           categories: Array.isArray(c.data) ? c.data.length : 0,
-          recent: p.data.data ?? [],
+          orders: o.data.orders.length ?? 0,
+          recent: p.data.products.slice(-5).reverse(),
         });
       })
       .catch((err) => !cancelled && setError(getErrorMessage(err)));
@@ -66,7 +65,7 @@ export default function AdminDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat icon={FiBox} label="Products" value={stats.products} hint="Live from the catalogue" />
         <Stat icon={FiLayers} label="Categories" value={stats.categories} />
-        <Stat icon={FiShoppingBag} label="Orders" value="—" hint="Orders API coming soon" />
+        <Stat icon={FiShoppingBag} label="Orders" value={stats.orders}  />
         <Stat icon={FiUsers} label="Customers" value="—" hint="Users API coming soon" />
       </div>
 
@@ -76,7 +75,7 @@ export default function AdminDashboard() {
         </div>
         {stats.recent.length === 0 ? (
           <p className="px-6 py-12 text-center text-sm text-ink-500">
-            No products yet. Create one with <code className="rounded bg-cream-200 px-1.5 py-0.5">POST /product</code>.
+            No products yet. Add one from the Products page.
           </p>
         ) : (
           <div className="overflow-x-auto">

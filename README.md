@@ -49,10 +49,7 @@ Health check: `GET http://localhost:8000/api/health`
 - The API issues a **JWT in an httpOnly cookie** (`jwt`) — it is never readable from JavaScript.
 - `POST /api/user/register` · `POST /api/user/login` · `POST /api/user/logout` · `GET /api/user/me`
 - Admin-only routes: `POST/PUT/DELETE /api/product` and `/api/category`.
-- Make a user an admin:
-  ```bash
-  docker compose exec db psql -U clothing-drizzle -d clothing -c "update users set role='admin' where email='you@example.com';"
-  ```
+- Create an admin: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `Backend/.env`, then run `npm run admin:create`.
 
 ### Google sign-in
 

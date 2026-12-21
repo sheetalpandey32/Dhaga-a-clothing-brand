@@ -1,9 +1,11 @@
-import { eq} from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { eq, inArray } from 'drizzle-orm';
 import ErrorHandler from '../utils/errorHandler.js';
 import db from '../config/db.js';
 import { categories, products, productVariants, productImages } from '../drizzle/schema.js';
 
 const GENDERS = ['men', 'women', 'unisex'];
+const STATUSES = ['instock', 'outofstock', 'ships_later'];
 
 //form-data sends arrays as json string
 const parseList = (value) => {
@@ -57,7 +59,7 @@ export const saveProduct = async (req, res, id) => {
       status,
       imageUrls,
       variants,
-    } = req.body;
+    } = req.body ?? {};
 
     if (!name || !slug || price === undefined || !categoryName) {
       return res.status(400).json({
@@ -107,6 +109,9 @@ export const saveProduct = async (req, res, id) => {
       if (gender && !GENDERS.includes(gender)) {
       return res.status(400).json({ message: "Invalid gender" });
     }
+    if (status && !STATUSES.includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
 
     const uploaded = (req.files ?? []).map((file) => `/upload/${file.filename}`);
      
@@ -132,10 +137,7 @@ export const saveProduct = async (req, res, id) => {
 
       if (!product) return null;
 
-      if (id) {
-        await tx.delete(productImages).where(eq(productImages.productId, id));
-        await tx.delete(productVariants).where(eq(productVariants.productId, id));
-      }
+      if (id) await tx.delete(productImages).where(eq(productImages.productId, id));
 
       if (images.length) {
         await tx.insert(productImages).values(
@@ -143,10 +145,25 @@ export const saveProduct = async (req, res, id) => {
         );
       }
 
-      if (variantRows.length) {
-        await tx.insert(productVariants).values(
-          variantRows.map((row, i) => ({ ...row, productId: product.id, sku: `DH-${product.id}-${i + 1}` }))
-        );
+      // keep the id of every color/size that still exists, because orders point to it
+      const keyOf = (v) => `${v.color}|${v.size}`.toLowerCase();
+      const old = await tx.select().from(productVariants).where(eq(productVariants.productId, product.id));
+      const oldByKey = new Map(old.map((v) => [keyOf(v), v]));
+      const newKeys = new Set(variantRows.map(keyOf));
+
+      for (const variant of old) {
+        if (!newKeys.has(keyOf(variant))) {
+          await tx.delete(productVariants).where(eq(productVariants.id, variant.id));
+        }
+      }
+      for (const row of variantRows) {
+        const existing = oldByKey.get(keyOf(row));
+        if (existing) {
+          await tx.update(productVariants).set(row).where(eq(productVariants.id, existing.id));
+        } else {
+          const sku = `DH-${product.id}-${randomUUID().slice(0, 8)}`;
+          await tx.insert(productVariants).values({ ...row, productId: product.id, sku });
+        }
       }
 
       return product;
@@ -172,7 +189,7 @@ export const getAllProducts = async (req, res) => {
     const allProducts = await db
       .select()
       .from(products)
-      .where(eq(products.status, "instock"));
+      .where(inArray(products.status, ["instock", "ships_later"]));
 
       const variantSizes = await db
       .select({ productId: productVariants.productId, size: productVariants.size })

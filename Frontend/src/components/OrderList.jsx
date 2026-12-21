@@ -5,7 +5,7 @@ import Link from "next/link";
 import OrderCard from "@/src/components/OrderCard";
 import api, { getErrorMessage } from "@/src/services/api";
 
-export default function OrdersList() {
+export default function OrdersList({ onLoad }) {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
 
@@ -18,6 +18,11 @@ export default function OrdersList() {
   useEffect(() => {
     load();
   }, []);
+
+  // pass the list up so the account page can show its totals
+  useEffect(() => {
+    if (orders) onLoad?.(orders);
+  }, [orders, onLoad]);
 
   const cancel = async (id) => {
     if (!window.confirm("Cancel this order?")) return;

@@ -30,7 +30,7 @@ export const getCategoryById = async (req, res, next) => {
 
 export const createCategory = async (req, res, next) => {
 	try {
-		const { name, description } = req.body;
+		const { name, description } = req.body ?? {};
 
 		if (typeof name !== "string" || !name.trim()) {
 			return res.status(400).json({ message: "A category name is required" });
@@ -49,7 +49,7 @@ export const createCategory = async (req, res, next) => {
 
 export const updateCategory = async (req, res, next) => {
 	try {
-		const { name, description } = req.body;
+		const { name, description } = req.body ?? {};
 		const updates = {};
 
 		if (name !== undefined) {

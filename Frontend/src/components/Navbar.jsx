@@ -4,7 +4,7 @@ import ThemeToggle from "@/src/components/ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiGrid, FiLogOut, FiMenu, FiSearch, FiShoppingCart, FiUser, FiX } from "react-icons/fi";
+import { FiChevronDown, FiGrid, FiLogOut, FiMenu, FiShoppingCart, FiUser, FiX } from "react-icons/fi";
 import { useAuth } from "@/src/hooks/useAuth.js";
 import {useCart} from "../hooks/useCart.js";
 
@@ -189,13 +189,6 @@ export default function Navbar() {
         </ul>
 
         <div className="flex min-w-10 items-center justify-end gap-5">
-          <Link
-            href="/search"
-            aria-label="Search"
-            className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition hover:bg-cream-200 hover:text-link"
-          >
-            <FiSearch size={22} />
-          </Link>
           <ThemeToggle />
           <Link
             href="/cart"

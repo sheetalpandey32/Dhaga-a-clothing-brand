@@ -47,7 +47,7 @@ export default function OrderCard({ order, children }) {
       <footer className="mt-3 space-y-1 border-t border-cream-200 pt-3 text-sm">
         <p className="flex justify-between font-semibold"><span>Total (cash on delivery)</span><span>{money(order.total)}</span></p>
         <p className="text-ink-500">
-          {order.shippingName}, {order.phone} · {order.address}, {order.city}
+          {order.shippingName}, {order.phone} · {order.address}
         </p>
         {order.note && <p className="text-ink-500">Note: {order.note}</p>}
         {children}

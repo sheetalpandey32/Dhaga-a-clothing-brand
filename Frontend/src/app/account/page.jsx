@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiLogOut, FiPackage, FiShield, FiUser } from "react-icons/fi";
+import { FiLogOut, FiPackage, FiShield, FiUser } from "react-icons/fi";
 import { useAuth } from "@/src/hooks/useAuth.js";
 import RequireAuth from "@/src/components/RequireAuth";
+import OrderList from "@/src/components/OrderList";
 
 const TABS = [
   { id: "orders", label: "Orders", icon: FiPackage },
@@ -35,23 +36,6 @@ function StatCard({ value, label }) {
   );
 }
 
-function OrdersPanel() {
-  return (
-    <div className="flex flex-col items-center px-4 py-14 text-center">
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-cream-200 text-brand-800">
-        <FiPackage size={26} />
-      </span>
-      <h3 className="mt-5 font-serif text-2xl">No orders yet</h3>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-500">
-        When you place an order it will show up here, with live tracking from our studio to your door.
-      </p>
-      <Link href="/#collection" className="btn-primary mt-7">
-        Start shopping <FiArrowRight />
-      </Link>
-    </div>
-  );
-}
-
 function DetailList({ rows }) {
   return (
     <dl className="divide-y divide-cream-200">
@@ -69,6 +53,11 @@ function AccountView() {
   const { user, logout } = useAuth();
   const [tab, setTab] = useState("orders");
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const [orders, setOrders] = useState(null);
+  const spent = orders
+    ?.filter((o) => o.status === "delivered")
+    .reduce((sum, o) => sum + Number(o.total), 0);
 
   const isGoogle = user.provider === "google";
   const memberSince = user.createdAt ? new Date(user.createdAt).getFullYear() : "—";
@@ -117,8 +106,8 @@ function AccountView() {
           </div>
 
           <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
-            <StatCard value="0" label="Orders" />
-            <StatCard value="Rs. 0" label="Total spent" />
+            <StatCard value={orders?.length ?? "—"} label="Orders" />
+            <StatCard value={orders ? `Rs. ${spent.toLocaleString()}` : "—"} label="Total spent" />
             <StatCard value={memberSince} label="Member since" />
           </div>
         </div>
@@ -151,7 +140,7 @@ function AccountView() {
           {tab === "orders" && (
             <>
               <h2 className="font-serif text-2xl">Recent orders</h2>
-              <OrdersPanel />
+              <OrderList onLoad={setOrders} />
             </>
           )}
           {tab === "profile" && (

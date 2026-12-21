@@ -25,6 +25,14 @@ app.use(
     credentials: true,
   })
 );
+// Block changes sent from other websites (CSRF). CORS alone does not stop form posts.
+app.use((req, res, next) => {
+  const { origin } = req.headers;
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin && !env.corsOrigins.includes(origin)) {
+    return res.status(403).json({ success: false, message: 'Forbidden origin' });
+  }
+  next();
+});
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 

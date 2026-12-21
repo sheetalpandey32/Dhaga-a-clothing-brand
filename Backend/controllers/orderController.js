@@ -3,6 +3,13 @@ import db from '../config/db.js';
 import { orderItems, orders, productVariants, products, users } from '../drizzle/schema.js';
 
 const orderStatus = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+const NEXT_STATUS = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['shipped', 'cancelled'],
+  shipped: ['delivered', 'cancelled'],
+  delivered: [],
+  cancelled: [],
+};
 const MAX_LINES = 30;
 const MAX_QTY = 20;
 
@@ -40,6 +47,8 @@ const restoreStock = async (tx, orderId) => {
     .where(and(eq(orderItems.orderId, orderId), eq(orderItems.restock, true)));
 
   for (const item of items) {
+    // the size that was ordered has since been removed: there is no stock to give back
+    if (item.size && !item.variantId) continue;
     if (item.variantId) {
       await tx
         .update(productVariants)
@@ -58,7 +67,7 @@ const restoreStock = async (tx, orderId) => {
 // Customer: place an order. Prices and stock always come from the database, never from the browser.
 export const createOrder = async (req, res) => {
   try {
-    const { items, shippingName, phone, address,  note } = req.body;
+    const { items, shippingName, phone, address, note } = req.body ?? {};
 
     const name = text(shippingName, 100);
     const cleanPhone = text(phone, 20);
@@ -182,12 +191,19 @@ export const cancelMyOrder = async (req, res) => {
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid order ID' });
 
     await db.transaction(async (tx) => {
-      const [order] = await tx.select().from(orders).where(and(eq(orders.id, id), eq(orders.userId, req.user.id)));
-      if (!order) throw new OrderError('Order not found', 404);
-      if (order.status !== 'pending') throw new OrderError('Only orders that are still pending can be cancelled');
-
+      const own = and(eq(orders.id, id), eq(orders.userId, req.user.id));
+      // claim the order in one statement, so only one request can ever restock it
+      const [claimed] = await tx
+        .update(orders)
+        .set({ status: 'cancelled', updatedAt: new Date() })
+        .where(and(own, eq(orders.status, 'pending')))
+        .returning({ id: orders.id });
+      if (!claimed) {
+        const [order] = await tx.select().from(orders).where(own);
+        if (!order) throw new OrderError('Order not found', 404);
+        throw new OrderError('Only orders that are still pending can be cancelled');
+      }
       await restoreStock(tx, id);
-      await tx.update(orders).set({ status: 'cancelled', updatedAt: new Date() }).where(eq(orders.id, id));
     });
 
     return res.status(200).json({ message: 'Order cancelled' });
@@ -226,16 +242,17 @@ export const getAllOrders = async (req, res) => {
 export const updateOrderStatus = async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const { status } = req.body;
+    const { status } = req.body ?? {};
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid order ID' });
     if (!orderStatus.includes(status)) return res.status(400).json({ message: 'Invalid status' });
 
     const updated = await db.transaction(async (tx) => {
-      const [order] = await tx.select().from(orders).where(eq(orders.id, id));
+      const [order] = await tx.select().from(orders).where(eq(orders.id, id)).for('update');
       if (!order) throw new OrderError('Order not found', 404);
       if (order.status === status) return order;
-      if (order.status === 'cancelled') throw new OrderError('A cancelled order cannot be changed');
-      if (order.status === 'delivered' && status !== 'delivered') throw new OrderError('A delivered order cannot be changed');
+      if (!NEXT_STATUS[order.status].includes(status)) {
+        throw new OrderError(`An order that is ${order.status} cannot be changed to ${status}`);
+      }
 
       if (status === 'cancelled') await restoreStock(tx, id);
       const [row] = await tx.update(orders).set({ status, updatedAt: new Date() }).where(eq(orders.id, id)).returning();

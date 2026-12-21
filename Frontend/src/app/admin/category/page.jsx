@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 const toSlug = (text) =>
   text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -131,6 +131,21 @@ export default function CreateCategoryPage() {
       setStatus({ ok: false, text: error.message });
     } finally {
       setEditingLoading(false);
+    }
+  }
+
+  async function handleDelete(category) {
+    if (!window.confirm(`Delete the category "${category.name}"?`)) return;
+    setStatus(null);
+    try {
+      const res = await fetch(`${API_URL}/category/${category.id}`, { method: "DELETE", credentials: "include" });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 400) throw new Error("This category still has products. Move or delete them first.");
+      if (!res.ok) throw new Error(data.message || "Could not delete category.");
+      setStatus({ ok: true, text: "Category deleted." });
+      await loadCategories();
+    } catch (error) {
+      setStatus({ ok: false, text: error.message });
     }
   }
 
@@ -300,6 +315,13 @@ export default function CreateCategoryPage() {
                               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"
                             >
                               Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(category)}
+                              className="rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-bold text-red-600 shadow-sm hover:bg-red-50"
+                            >
+                              Delete
                             </button>
                           </div>
                         </>
