@@ -119,6 +119,7 @@ export const products = pgTable("products", {
     .notNull()
     .references(() => categories.name, {
       onDelete: "restrict",
+      onUpdate: "cascade",
     }),
 
   status: productStatusEnum("status")
@@ -182,9 +183,7 @@ export const productVariants = pgTable(
       .notNull()
       .default(0),
 
-    // Optional price override.
-    // Null means use the main product price.
-    price: numeric("price", {
+   price: numeric("price", {
       precision: 10,
       scale: 2,
     }),
