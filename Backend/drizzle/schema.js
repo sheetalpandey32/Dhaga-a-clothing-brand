@@ -266,6 +266,8 @@ export const orders = pgTable("orders", {
   phone: varchar("phone", { length: 20 }).notNull(),
   address: text("address").notNull(),
   note: text("note"),
+  deliveryArea: varchar("delivery_area", { length: 20}).notNull().default("inside_valley"),
+  deliveryCharge: numeric("delivery_charge", { precision: 10, scale: 2}).notNull().default("0"),
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

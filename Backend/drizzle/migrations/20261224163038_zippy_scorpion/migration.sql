@@ -1,0 +1,2 @@
+ALTER TABLE "orders" ADD COLUMN "delivery_area" varchar(20) DEFAULT 'inside_valley' NOT NULL;--> statement-breakpoint
+ALTER TABLE "orders" ADD COLUMN "delivery_charge" numeric(10,2) DEFAULT '0' NOT NULL;
