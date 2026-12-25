@@ -12,6 +12,10 @@ const NEXT_STATUS = {
 };
 const MAX_LINES = 30;
 const MAX_QTY = 20;
+// change your rates here (Rs.)
+const DELIVERY_RATES = { inside_valley: 100, outside_valley: 200 };
+
+export const getDeliveryRates = (_req, res) => res.json({ rates: DELIVERY_RATES });
 
 
 class OrderError extends Error {
@@ -67,7 +71,7 @@ const restoreStock = async (tx, orderId) => {
 // Customer: place an order. Prices and stock always come from the database, never from the browser.
 export const createOrder = async (req, res) => {
   try {
-    const { items, shippingName, phone, address, note } = req.body ?? {};
+    const { items, shippingName, phone, address, note, deliveryArea } = req.body ?? {};
 
     const name = text(shippingName, 100);
     const cleanPhone = text(phone, 20);
@@ -82,6 +86,12 @@ export const createOrder = async (req, res) => {
     if (!Array.isArray(items) || items.length === 0 || items.length > MAX_LINES) {
       return res.status(400).json({ message: 'Your cart is empty' });
     }
+
+    if (!Object.hasOwn(DELIVERY_RATES, deliveryArea)) {
+      return res.status(400).json({ message: 'Choose a delivery area' });
+    }
+    // the charge comes from the server, never from the browser
+    const deliveryCharge = DELIVERY_RATES[deliveryArea];
 
     // merge repeated lines for the same product and variant
     const lines = new Map();
@@ -156,7 +166,9 @@ export const createOrder = async (req, res) => {
         .insert(orders)
         .values({
           userId: req.user.id,
-          total: total.toFixed(2),
+          total: (total + deliveryCharge).toFixed(2),
+          deliveryArea,
+          deliveryCharge: deliveryCharge.toFixed(2),
           shippingName: name,
           phone: cleanPhone,
           address: cleanAddress,

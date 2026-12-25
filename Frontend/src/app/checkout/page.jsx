@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import RequireAuth from "@/src/components/RequireAuth";
@@ -23,10 +23,19 @@ function Checkout() {
   const router = useRouter();
   const { items, total } = useCart();
   // RequireAuth only renders this once the user is loaded
-  const [form, setForm] = useState({ shippingName: user?.name ?? "", phone: "", address: "", note: "" });
+  const [form, setForm] = useState({ shippingName: user?.name ?? "", phone: "", address: "", note: "", deliveryArea: "inside_valley" });
+  const [rates, setRates] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [placed, setPlaced] = useState(false);
+
+  useEffect(() => {
+    api
+      .get("/order/delivery-rates")
+      .then((res) => setRates(res.data.rates))
+      .catch((err) => setError(getErrorMessage(err, "Could not load delivery charges.")));
+  }, []);
+  const delivery = rates?.[form.deliveryArea];
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -68,6 +77,12 @@ function Checkout() {
         <label className="block">Phone
           <input name="phone" value={form.phone} onChange={change} required inputMode="tel" placeholder="98XXXXXXXX" className={field} />
         </label>
+        <label className="block">Delivery area
+          <select name="deliveryArea" value={form.deliveryArea} onChange={change} className={field}>
+            <option value="inside_valley">Inside Kathmandu Valley</option>
+            <option value="outside_valley">Outside Kathmandu Valley</option>
+          </select>
+        </label>
         <label className="block">Address
           <textarea name="address" value={form.address} onChange={change} required rows={3} maxLength={500} className={field} />
         </label>
@@ -79,7 +94,7 @@ function Checkout() {
 
         {error && <p role="alert" className="text-red-600">{error}</p>}
 
-        <button type="submit" disabled={loading} className="btn-primary disabled:opacity-50">
+        <button type="submit" disabled={loading || !rates} className="btn-primary disabled:opacity-50">
           {loading ? "Placing order..." : "Place order"}
         </button>
       </form>
@@ -94,8 +109,14 @@ function Checkout() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 flex justify-between border-t border-cream-300 pt-4 font-semibold">
-          <span>Total</span><span>Rs. {total.toLocaleString()}</span>
+        <p className="mt-4 flex justify-between border-t border-cream-300 pt-4 text-sm">
+          <span>Subtotal</span><span>Rs. {total.toLocaleString()}</span>
+        </p>
+        <p className="mt-2 flex justify-between text-sm">
+          <span>Delivery</span><span>{rates ? `Rs. ${delivery}` : "..."}</span>
+        </p>
+        <p className="mt-2 flex justify-between font-semibold">
+          <span>Total</span><span>{rates ? `Rs. ${(total + delivery).toLocaleString()}` : "..."}</span>
         </p>
       </aside>
     </main>
